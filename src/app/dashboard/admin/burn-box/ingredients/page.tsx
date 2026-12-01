@@ -68,6 +68,7 @@ import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Ingredient, IngredientStats, UnitOfMeasurement, UNIT_LABELS, UNIT_CONVERSIONS } from "@/types/ingredient-types"
 import { IngredientDialog } from "@/components/ingredients/ingredient-dialog"
+import { UnitConversionDialog } from "@/components/ingredients/unit-conversion-dialog"
 
 type StockStatus = "In Stock" | "Low Stock" | "Out of Stock"
 
@@ -146,6 +147,7 @@ export default function IngredientsPage() {
   const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDuplicate, setIsDuplicate] = useState(false)
+  const [conversionIngredient, setConversionIngredient] = useState<Ingredient | null>(null)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [ingredientToDelete, setIngredientToDelete] = useState<Ingredient | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -655,7 +657,7 @@ export default function IngredientsPage() {
                                 <Copy className="h-4 w-4 mr-2" />
                                 Duplicate
                               </DropdownMenuItem>
-                              <DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setConversionIngredient(ingredient)}>
                                 <Calculator className="h-4 w-4 mr-2" />
                                 Unit Conversion
                               </DropdownMenuItem>
@@ -692,6 +694,12 @@ export default function IngredientsPage() {
         itemType="Ingredient"
         onConfirm={confirmDeleteIngredient}
         isLoading={isDeleting}
+      />
+
+      <UnitConversionDialog
+        open={!!conversionIngredient}
+        onOpenChange={(o) => !o && setConversionIngredient(null)}
+        ingredient={conversionIngredient}
       />
     </div>
   )
