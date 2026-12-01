@@ -613,7 +613,11 @@ export default function IngredientsPage() {
                         <TableCell>
                           <div className="font-medium">{ingredient.name}</div>
                           {ingredient.description && (
-                            <div className="text-xs text-muted-foreground">{ingredient.description}</div>
+                            <div className="text-xs text-muted-foreground max-w-55 wrap-break-word" title={ingredient.description}>
+                              {ingredient.description.length > 52
+                                ? `${ingredient.description.slice(0, 52)}…`
+                                : ingredient.description}
+                            </div>
                           )}
                         </TableCell>
                         <TableCell className="text-sm">{ingredient.sku}</TableCell>

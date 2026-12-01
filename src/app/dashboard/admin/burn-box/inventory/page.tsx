@@ -68,6 +68,8 @@ import { useRouter } from "next/navigation"
 import { Ingredient } from "@/types/ingredient-types"
 import { UNIT_LABELS } from "@/types/ingredient-types"
 import { IngredientDialog } from "@/components/ingredients/ingredient-dialog"
+import { IngredientCostDialog } from "@/components/ingredients/ingredient-cost-dialog"
+import { IngredientUsageDialog } from "@/components/ingredients/ingredient-usage-dialog"
 
 interface IngredientUsage {
   ingredientId: string
@@ -149,6 +151,8 @@ export default function BurnBoxInventoryPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [costDialogIngredient, setCostDialogIngredient] = useState<Ingredient | null>(null)
+  const [usageDialogIngredient, setUsageDialogIngredient] = useState<Ingredient | null>(null)
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -579,7 +583,11 @@ export default function BurnBoxInventoryPage() {
                           <TableCell>
                             <div className="font-medium">{ingredient.name}</div>
                             {ingredient.description && (
-                              <div className="text-xs text-muted-foreground">{ingredient.description}</div>
+                              <div className="text-xs text-muted-foreground max-w-55 wrap-break-word" title={ingredient.description}>
+                                {ingredient.description.length > 52
+                                  ? `${ingredient.description.slice(0, 52)}…`
+                                  : ingredient.description}
+                              </div>
                             )}
                           </TableCell>
                           <TableCell className="text-sm">{ingredient.sku}</TableCell>
@@ -608,11 +616,11 @@ export default function BurnBoxInventoryPage() {
                                   <Edit className="h-4 w-4 mr-2" />
                                   Edit Ingredient
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setCostDialogIngredient(ingredient)}>
                                   <Calculator className="h-4 w-4 mr-2" />
                                   View Cost Analysis
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setUsageDialogIngredient(ingredient)}>
                                   <TrendingDown className="h-4 w-4 mr-2" />
                                   View Usage History
                                 </DropdownMenuItem>
@@ -691,6 +699,19 @@ export default function BurnBoxInventoryPage() {
         onSubmit={handleIngredientSubmit}
         editData={editingIngredient}
         isLoading={isSubmitting}
+      />
+
+      <IngredientCostDialog
+        open={!!costDialogIngredient}
+        onOpenChange={(o) => !o && setCostDialogIngredient(null)}
+        ingredient={costDialogIngredient}
+        usage={ingredientUsage.find((u) => u.ingredientId === costDialogIngredient?.id) || null}
+      />
+
+      <IngredientUsageDialog
+        open={!!usageDialogIngredient}
+        onOpenChange={(o) => !o && setUsageDialogIngredient(null)}
+        ingredient={usageDialogIngredient}
       />
     </div>
   )

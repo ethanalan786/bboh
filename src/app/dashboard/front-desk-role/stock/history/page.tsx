@@ -463,7 +463,11 @@ const StockHistory = () => {
                         </td>
                         <td className="px-5 py-3.5">
                           {entry.reason ? (
-                            <span className="text-neutral-400 dark:text-neutral-400 text-xs">{entry.reason}</span>
+                            <span className="text-neutral-400 dark:text-neutral-400 text-xs max-w-55 wrap-break-word" title={entry.reason}>
+                              {entry.reason.length > 52
+                                ? `${entry.reason.slice(0, 52)}…`
+                                : entry.reason}
+                            </span>
                           ) : (
                             <span className="text-neutral-600 text-xs">No reason provided</span>
                           )}
