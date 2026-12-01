@@ -37,9 +37,14 @@ export function DeleteConfirmationDialog({
         method: "DELETE",
       })
 
+      const data = await response.json().catch(() => null)
+
       if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.error || "Failed to delete supplier")
+        throw new Error(data?.error || "Failed to delete supplier")
+      }
+
+      if (data?.deactivated) {
+        alert(data.message || "Supplier deactivated — it has associated records that must be preserved.")
       }
 
       onSupplierDeleted()

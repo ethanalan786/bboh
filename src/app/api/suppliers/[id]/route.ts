@@ -163,7 +163,7 @@ export async function DELETE(
       where: { id },
       include: {
         _count: {
-          select: { products: true }
+          select: { products: true, purchaseOrders: true }
         }
       }
     })
@@ -172,11 +172,34 @@ export async function DELETE(
       return NextResponse.json({ error: 'Supplier not found' }, { status: 404 })
     }
 
-    // Check if supplier has products
-    if (supplier._count.products > 0) {
-      return NextResponse.json({ 
-        error: 'Cannot delete supplier with associated products' 
-      }, { status: 400 })
+    // Suppliers with products or purchase orders can't be hard-deleted —
+    // purchase orders are required relations and must be preserved.
+    // Deactivate instead so historical records stay intact.
+    const hasRelatedRecords = supplier._count.products > 0 || supplier._count.purchaseOrders > 0
+
+    if (hasRelatedRecords) {
+      await prisma.supplier.update({
+        where: { id },
+        data: { isActive: false }
+      })
+
+      await prisma.auditLog.create({
+        data: {
+          userId: session.user.id,
+          actionType: 'SUPPLIER_UPDATED',
+          entityType: 'Supplier',
+          entityId: id,
+          description: `Deactivated supplier (has associated records): ${supplier.name}`,
+          ipAddress: request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown',
+          userAgent: request.headers.get('user-agent') || 'unknown'
+        }
+      })
+
+      return NextResponse.json({
+        success: true,
+        deactivated: true,
+        message: 'Supplier has products or purchase orders — deactivated instead of deleted to preserve history'
+      })
     }
 
     await (prisma as any).supplier.delete({
