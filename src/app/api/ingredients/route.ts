@@ -229,7 +229,7 @@ export async function PUT(request: Request) {
 
     // Check if SKU already exists for another ingredient
     const existingIngredient = await prisma.ingredient.findFirst({
-      where: { 
+      where: {
         sku,
         NOT: { id }
       }
@@ -242,6 +242,14 @@ export async function PUT(request: Request) {
       )
     }
 
+    // Quantity represents the stock amount — when it changes, keep
+    // currentStock in sync so inventory tables reflect the update.
+    const current = await prisma.ingredient.findUnique({
+      where: { id },
+      select: { quantity: true }
+    })
+    const stockChanged = current !== null && quantity !== current.quantity
+
     const ingredient = await prisma.ingredient.update({
       where: { id },
       data: {
@@ -251,6 +259,7 @@ export async function PUT(request: Request) {
         description: description || null,
         unit: unit as any,
         quantity,
+        ...(stockChanged ? { currentStock: quantity } : {}),
         costPerUnit,
         supplier: supplier || null,
         minStockLevel,

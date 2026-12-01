@@ -345,7 +345,7 @@ export function IngredientDialog({ open, onOpenChange, onSubmit, editData, isLoa
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="quantity">Initial Quantity *</Label>
+              <Label htmlFor="quantity">{editData ? "Quantity on Hand *" : "Initial Quantity *"}</Label>
               <Input
                 id="quantity"
                 type="number"
