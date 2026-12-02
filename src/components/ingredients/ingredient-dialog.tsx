@@ -203,6 +203,12 @@ export function IngredientDialog({ open, onOpenChange, onSubmit, editData, isLoa
     }
   }
 
+  // Strips anything that isn't a digit or dot so values like "$5.50" or "5.5/lb" still parse
+  const parseNum = (value: string, fallback: number | undefined = 0) => {
+    const n = parseFloat(value.replace(/[^0-9.]/g, ""))
+    return isNaN(n) ? fallback : n
+  }
+
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
 
@@ -348,10 +354,10 @@ export function IngredientDialog({ open, onOpenChange, onSubmit, editData, isLoa
               <Label htmlFor="quantity">{editData ? "Quantity on Hand *" : "Initial Quantity *"}</Label>
               <Input
                 id="quantity"
-                type="number"
-                step="0.01"
+                type="text"
+                inputMode="decimal"
                 value={formData.quantity}
-                onChange={(e) => setFormData({ ...formData, quantity: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => setFormData({ ...formData, quantity: parseNum(e.target.value) })}
                 className={errors.quantity ? "border-red-500" : ""}
               />
               {errors.quantity && <p className="text-sm text-red-500">{errors.quantity}</p>}
@@ -361,10 +367,10 @@ export function IngredientDialog({ open, onOpenChange, onSubmit, editData, isLoa
               <Label htmlFor="costPerUnit">Cost per Unit ($) *</Label>
               <Input
                 id="costPerUnit"
-                type="number"
-                step="0.01"
+                type="text"
+                inputMode="decimal"
                 value={formData.costPerUnit}
-                onChange={(e) => setFormData({ ...formData, costPerUnit: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => setFormData({ ...formData, costPerUnit: parseNum(e.target.value) })}
                 className={errors.costPerUnit ? "border-red-500" : ""}
               />
               {errors.costPerUnit && <p className="text-sm text-red-500">{errors.costPerUnit}</p>}
@@ -374,10 +380,10 @@ export function IngredientDialog({ open, onOpenChange, onSubmit, editData, isLoa
               <Label htmlFor="minStockLevel">Min Stock Level *</Label>
               <Input
                 id="minStockLevel"
-                type="number"
-                step="0.01"
+                type="text"
+                inputMode="decimal"
                 value={formData.minStockLevel}
-                onChange={(e) => setFormData({ ...formData, minStockLevel: parseFloat(e.target.value) || 0 })}
+                onChange={(e) => setFormData({ ...formData, minStockLevel: parseNum(e.target.value) })}
                 className={errors.minStockLevel ? "border-red-500" : ""}
               />
               {errors.minStockLevel && <p className="text-sm text-red-500">{errors.minStockLevel}</p>}
@@ -392,10 +398,10 @@ export function IngredientDialog({ open, onOpenChange, onSubmit, editData, isLoa
                 <Label htmlFor="bulkQuantity">Bulk Quantity</Label>
                 <Input
                   id="bulkQuantity"
-                  type="number"
-                  step="0.01"
+                  type="text"
+                  inputMode="decimal"
                   value={formData.bulkQuantity || ""}
-                  onChange={(e) => setFormData({ ...formData, bulkQuantity: parseFloat(e.target.value) || undefined })}
+                  onChange={(e) => setFormData({ ...formData, bulkQuantity: parseNum(e.target.value, undefined) })}
                   placeholder="e.g., 50"
                 />
               </div>
@@ -421,10 +427,10 @@ export function IngredientDialog({ open, onOpenChange, onSubmit, editData, isLoa
                 <Label htmlFor="conversionFactor">Conversion Factor</Label>
                 <Input
                   id="conversionFactor"
-                  type="number"
-                  step="0.01"
+                  type="text"
+                  inputMode="decimal"
                   value={formData.conversionFactor || ""}
-                  onChange={(e) => setFormData({ ...formData, conversionFactor: parseFloat(e.target.value) || undefined })}
+                  onChange={(e) => setFormData({ ...formData, conversionFactor: parseNum(e.target.value, undefined) })}
                   placeholder="e.g., 453.6 for lb to g"
                 />
                 <p className="text-xs text-muted-foreground">
