@@ -59,6 +59,7 @@ interface IngredientFormData {
   unit: UnitOfMeasurement
   quantity: number
   costPerUnit: number
+  totalCost?: number
   supplier?: string
   minStockLevel: number
   bulkQuantity?: number
@@ -207,6 +208,22 @@ export function IngredientDialog({ open, onOpenChange, onSubmit, editData, isLoa
   const parseNum = (value: string, fallback: number | undefined = 0) => {
     const n = parseFloat(value.replace(/[^0-9.]/g, ""))
     return isNaN(n) ? fallback : n
+  }
+
+  const round4 = (n: number) => Math.round(n * 10000) / 10000
+
+  // Auto-calculate cost per unit when total purchase cost is entered.
+  // One-shot fill only — quantity changes afterwards don't recompute,
+  // since quantity may be stock-on-hand rather than the purchased amount.
+  const handleTotalCostChange = (value: string) => {
+    const total = parseNum(value, undefined)
+    setFormData((prev) => {
+      const next = { ...prev, totalCost: total }
+      if (total !== undefined && prev.quantity > 0) {
+        next.costPerUnit = round4(total / prev.quantity)
+      }
+      return next
+    })
   }
 
   const validateForm = () => {
@@ -361,6 +378,23 @@ export function IngredientDialog({ open, onOpenChange, onSubmit, editData, isLoa
                 className={errors.quantity ? "border-red-500" : ""}
               />
               {errors.quantity && <p className="text-sm text-red-500">{errors.quantity}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="totalCost">Total Purchase Cost ($)</Label>
+              <Input
+                id="totalCost"
+                type="text"
+                inputMode="decimal"
+                value={formData.totalCost ?? ""}
+                onChange={(e) => handleTotalCostChange(e.target.value)}
+                placeholder="e.g., 219.78"
+              />
+              <p className="text-xs text-muted-foreground">
+                {formData.totalCost !== undefined && formData.quantity > 0
+                  ? `Auto-calculates to $${round4(formData.totalCost / formData.quantity).toFixed(4)} per unit`
+                  : "Optional — enter the invoice total to auto-calculate cost per unit"}
+              </p>
             </div>
 
             <div className="space-y-2">
