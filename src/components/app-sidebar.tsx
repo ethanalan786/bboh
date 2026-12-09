@@ -20,7 +20,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { CropIcon, FileTextIcon, HelpCircleIcon, LayoutBottomIcon, MapsIcon, PieChartIcon, Settings01Icon, SparklesIcon } from "@hugeicons/core-free-icons"
+import { CropIcon, FileTextIcon, HelpCircleIcon, LayoutBottomIcon, MapsIcon, PieChartIcon, Settings01Icon, SparklesIcon, UserGroupIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { IconBrandCodesandbox, IconShirtFilled } from '@tabler/icons-react'
 
@@ -101,6 +101,31 @@ const data = {
           title: "Suppliers",
           url: "/dashboard/admin/purchases/suppliers",
         }
+      ],
+    },
+    {
+      title: "Attendance",
+      url: "#",
+      icon: (
+        <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} />
+      ),
+      items: [
+        {
+          title: "Live Dashboard",
+          url: "/dashboard/admin/attendance",
+        },
+        {
+          title: "Records",
+          url: "/dashboard/admin/attendance/records",
+        },
+        {
+          title: "Working Hours",
+          url: "/dashboard/admin/attendance/working-hours",
+        },
+        {
+          title: "Timeline",
+          url: "/dashboard/admin/attendance/timeline",
+        },
       ],
     },
   ],

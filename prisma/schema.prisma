@@ -32,6 +32,9 @@ model User {
   stockHistory    StockHistory[]
   reportBookmarks ReportBookmark[]
   feedback        Feedback[]
+  invitesSent     EmployeeInvite[] @relation("InvitedBy")
+  clockRecords    ClockRecord[]
+  scheduledShifts ScheduledShift[]
 }
 
 enum Role {
@@ -39,6 +42,77 @@ enum Role {
   FRONT_DESK
   INVENTORY
   CUSTOMER
+}
+
+model EmployeeInvite {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  email       String   @unique
+  token       String   @unique
+  invitedBy   String   @db.ObjectId
+  invitedByUser User?  @relation("InvitedBy", fields: [invitedBy], references: [id])
+  role        Role     @default(FRONT_DESK)
+  name        String?
+  status      InviteStatus @default(PENDING)
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+model ClockRecord {
+  id                  String       @id @default(auto()) @map("_id") @db.ObjectId
+  userId              String       @db.ObjectId
+  user                User         @relation(fields: [userId], references: [id])
+  clockIn             DateTime     @default(now())
+  clockOut            DateTime?
+  scheduledShiftId    String?      @db.ObjectId
+  scheduledShift      ScheduledShift? @relation(fields: [scheduledShiftId], references: [id])
+  notes               String?
+  totalWorkedHours    Float?       @default(0)
+  totalBreakHours     Float?       @default(0)
+  isLate              Boolean      @default(false)
+  manualAdjustment    Boolean      @default(false)
+  adjustedBy          String?      @db.ObjectId
+  adjustedAt          DateTime?
+  adjustmentReason    String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  breaks              BreakRecord[]
+}
+
+model BreakRecord {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  clockRecordId String     @db.ObjectId
+  clockRecord  ClockRecord @relation(fields: [clockRecordId], references: [id])
+  breakStart   DateTime    @default(now())
+  breakEnd     DateTime?
+  duration     Float?      @default(0) // in hours
+  notes        String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model ScheduledShift {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String   @db.ObjectId
+  user         User     @relation(fields: [userId], references: [id])
+  shiftName    String?
+  startTime    String   // Format: "09:00"
+  endTime      String   // Format: "17:00"
+  daysOfWeek   String[] // ["monday", "tuesday", "wednesday", "thursday", "friday"]
+  isActive     Boolean  @default(true)
+  effectiveFrom DateTime @default(now())
+  effectiveTo  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  clockRecords ClockRecord[]
 }
 
 model Product {

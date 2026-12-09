@@ -204,13 +204,14 @@ export default function SuppliersPage() {
     });
     const [isLoading, setIsLoading] = useState(true);
 
-    // Set default date range to today
+    // Set default date range to last 30 days
     useEffect(() => {
         const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const endOfDay = new Date(today);
-        endOfDay.setHours(23, 59, 59, 999);
-        setDateRange({ from: today, to: endOfDay });
+        today.setHours(23, 59, 59, 999);
+        const thirtyDaysAgo = new Date(today);
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        thirtyDaysAgo.setHours(0, 0, 0, 0);
+        setDateRange({ from: thirtyDaysAgo, to: today });
     }, []);
 
     // Fetch dashboard stats

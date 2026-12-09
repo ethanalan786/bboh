@@ -91,7 +91,20 @@ Create a `.env` file in the root directory with the following variables:
 DATABASE_URL="mongodb://localhost:27017/burn-box-operations"
 NEXTAUTH_URL="http://localhost:3000"
 NEXTAUTH_SECRET="your-secret-key-here"
+
+# SMTP Configuration (for employee invite emails)
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT="587"
+SMTP_SECURE="false"
+SMTP_USER="your-email@gmail.com"
+SMTP_PASSWORD="your-app-password"
+SMTP_FROM="your-email@gmail.com"
 ```
+
+**Note for Gmail users:** If using Gmail for SMTP, you'll need to:
+1. Enable 2-factor authentication on your Google account
+2. Generate an App Password at https://myaccount.google.com/apppasswords
+3. Use the App Password as `SMTP_PASSWORD` (not your regular password)
 
 4. Initialize the database:
 ```bash
@@ -189,6 +202,14 @@ Make sure to set these environment variables in your production environment:
 DATABASE_URL="mongodb://your-production-db"
 NEXTAUTH_URL="https://your-domain.com"
 NEXTAUTH_SECRET="your-production-secret"
+
+# SMTP Configuration (for employee invite emails)
+SMTP_HOST="your-smtp-host"
+SMTP_PORT="587"
+SMTP_SECURE="false"
+SMTP_USER="your-smtp-username"
+SMTP_PASSWORD="your-smtp-password"
+SMTP_FROM="your-from-email"
 ```
 
 ### GymMaster Integration

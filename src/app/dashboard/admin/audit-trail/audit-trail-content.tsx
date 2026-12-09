@@ -1,16 +1,5 @@
 "use client";
 
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import {
   Combobox,
@@ -20,7 +9,18 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { Search, User, Clock } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ChevronLeft, ChevronRight, Clock, Search, User } from "lucide-react";
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 interface AuditLog {
   id: string;
@@ -75,6 +75,9 @@ export default function AuditTrailContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [actionFilter, setActionFilter] = useState("all");
   const [entityFilter, setEntityFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const itemsPerPage = 50;
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -87,10 +90,12 @@ export default function AuditTrailContent() {
   useEffect(() => {
     async function fetchAuditLogs() {
       try {
-        const response = await fetch('/api/audit-logs');
+        const offset = (currentPage - 1) * itemsPerPage;
+        const response = await fetch(`/api/audit-logs?limit=${itemsPerPage}&offset=${offset}`);
         if (response.ok) {
-          const data = await response.json();
-          setAuditLogs(data);
+          const result = await response.json();
+          setAuditLogs(result.data);
+          setTotal(result.total);
         }
       } catch (error) {
         console.error('Failed to fetch audit logs:', error);
@@ -99,7 +104,7 @@ export default function AuditTrailContent() {
       }
     }
     fetchAuditLogs();
-  }, []);
+  }, [currentPage]);
 
   const filteredLogs = auditLogs.filter(log => {
     const matchesSearch =
@@ -272,6 +277,42 @@ export default function AuditTrailContent() {
               )}
             </TableBody>
           </Table>
+        </div>
+      )}
+
+      {/* Pagination */}
+      {!loading && total > 0 && (
+        <div className="flex items-center justify-between bg-[#0a0a0a] border border-[#0a0a0a] rounded-xl px-4 py-3">
+          <div className="text-sm text-neutral-500">
+            Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, total)} of {total} entries
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+              disabled={currentPage === 1}
+              className="flex items-center gap-1 px-3 py-1.5 text-sm text-neutral-400 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-[#0a0a0a] transition-colors"
+            >
+              <ChevronLeft size={16} />
+              Previous
+            </button>
+            <div className="flex items-center gap-1">
+              <span className="px-3 py-1.5 text-sm text-white bg-[#0a0a0a] rounded-lg">
+                {currentPage}
+              </span>
+              <span className="text-neutral-500">of</span>
+              <span className="px-3 py-1.5 text-sm text-neutral-400">
+                {Math.ceil(total / itemsPerPage)}
+              </span>
+            </div>
+            <button
+              onClick={() => setCurrentPage(prev => Math.min(Math.ceil(total / itemsPerPage), prev + 1))}
+              disabled={currentPage >= Math.ceil(total / itemsPerPage)}
+              className="flex items-center gap-1 px-3 py-1.5 text-sm text-neutral-400 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed rounded-lg hover:bg-[#0a0a0a] transition-colors"
+            >
+              Next
+              <ChevronRight size={16} />
+            </button>
+          </div>
         </div>
       )}
     </div>

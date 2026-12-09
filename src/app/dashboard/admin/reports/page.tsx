@@ -22,6 +22,7 @@ import {
     Box,
     Calculator,
     ChevronRight,
+    Clock,
     DollarSign,
     FileText,
     History,
@@ -527,6 +528,14 @@ export default function SalesProfitabilityReportsPage() {
                 access: ["Both", "Admin only"],
                 route: "/dashboard/admin/reports/employee-sales",
             },
+            {
+                number: "07",
+                icon: <Clock size={20} />,
+                title: "Employee Time Tracking Report",
+                description: "Track employee clock in/out records, total shifts worked, and hours worked per employee for a selected period.",
+                access: ["Both", "Admin only"],
+                route: "/dashboard/admin/reports/employee-time-tracking",
+            },
         ];
 
     const inventoryReports: Array<{
@@ -538,7 +547,7 @@ export default function SalesProfitabilityReportsPage() {
         route: string;
     }> = [
             {
-                number: "07",
+                number: "08",
                 icon: <Box size={20} />,
                 title: "Inventory On Hand",
                 description: "Current stock levels for every product/ingredient at any point in time.",
@@ -546,7 +555,7 @@ export default function SalesProfitabilityReportsPage() {
                 route: "/dashboard/admin/reports/inventory-on-hand",
             },
             {
-                number: "08",
+                number: "09",
                 icon: <DollarSign size={20} />,
                 title: "Inventory Retail Value",
                 description: "Expected retail value of remaining apparel inventory (qty × selling price).",
@@ -554,7 +563,7 @@ export default function SalesProfitabilityReportsPage() {
                 route: "/dashboard/admin/reports/inventory-retail",
             },
             {
-                number: "09",
+                number: "10",
                 icon: <AlertTriangle size={20} />,
                 title: "Low-Stock Alert Report",
                 description: "All products and ingredients that have fallen below a defined minimum threshold.",
@@ -562,7 +571,7 @@ export default function SalesProfitabilityReportsPage() {
                 route: "/dashboard/admin/reports/low-stock",
             },
             {
-                number: "10",
+                number: "11",
                 icon: <History size={20} />,
                 title: "Inventory Movement Report",
                 description: "Full history of every inventory change — purchases received, sales deductions, adjustments, and wastage — per product/ingredient over a date range.",
@@ -580,7 +589,7 @@ export default function SalesProfitabilityReportsPage() {
         route: string;
     }> = [
             {
-                number: "13",
+                number: "14",
                 icon: <History size={20} />,
                 title: "Purchase History Report",
                 description: "All approved purchases with full landed cost breakdown — original cost, freight, customs, duties, taxes, total landed, and cost per unit.",
@@ -588,7 +597,7 @@ export default function SalesProfitabilityReportsPage() {
                 route: "/dashboard/admin/reports/purchase-history",
             },
             {
-                number: "14",
+                number: "15",
                 icon: <Receipt size={20} />,
                 title: "Purchases by Supplier Report",
                 description: "Total spend per supplier by period — quantity, invoice amounts, and landed costs.",
@@ -596,7 +605,7 @@ export default function SalesProfitabilityReportsPage() {
                 route: "/dashboard/admin/reports/supplier-purchases",
             },
             {
-                number: "15",
+                number: "16",
                 icon: <Receipt size={20} />,
                 title: "Invoice Log Report",
                 description: "All uploaded invoices with status (pending review / approved / rejected), who uploaded, who approved, and timestamps.",
@@ -604,7 +613,7 @@ export default function SalesProfitabilityReportsPage() {
                 route: "/dashboard/admin/reports/invoice-log",
             },
             {
-                number: "16",
+                number: "17",
                 icon: <Calculator size={20} />,
                 title: "Landed Cost Breakdown Report",
                 description: "Detailed cost component breakdown per purchase — shows the exact contribution of shipping, customs, and other expenses to the final landed cost per unit.",
@@ -622,7 +631,7 @@ export default function SalesProfitabilityReportsPage() {
         route: string;
     }> = [
             {
-                number: "17",
+                number: "18",
                 icon: <FileText size={20} />,
                 title: "Weekly Reports",
                 description: "Automated weekly inventory and sales reports with comprehensive metrics, GymMaster comparison, and email delivery.",

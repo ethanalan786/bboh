@@ -43,13 +43,13 @@ export async function GET(request: Request) {
     const now = new Date()
 
     // Use custom date range if provided, otherwise default to today
-    const startDate = dateFrom ? new Date(dateFrom) : (() => {
+    const startDate = dateFrom ? new Date(dateFrom + 'T00:00:00.000Z') : (() => {
         const defaultStartDate = new Date(now)
         defaultStartDate.setHours(0, 0, 0, 0)
         return defaultStartDate
     })()
 
-    const endDate = dateTo ? new Date(dateTo) : (() => {
+    const endDate = dateTo ? new Date(dateTo + 'T23:59:59.999Z') : (() => {
         const defaultEndDate = new Date(now)
         defaultEndDate.setHours(23, 59, 59, 999)
         return defaultEndDate
@@ -60,32 +60,42 @@ export async function GET(request: Request) {
     const previousStartDate = new Date(startDate.getTime() - duration)
     const previousEndDate = new Date(startDate)
     
-    // Fetch sales data for different time periods
+    // Fetch sales data for different time periods (both Sale and BurnBoxSale)
     const getSalesData = async (startDate: Date, endDate: Date) => {
       try {
-        const salesResults = await prisma.$runCommandRaw({
-          find: 'Sale',
-          filter: {
+        // Fetch regular (Box Apparel) sales using Prisma
+        const apparelSales = await prisma.sale.findMany({
+          where: {
             saleDate: {
-              $gte: startDate,
-              $lte: endDate
+              gte: startDate,
+              lte: endDate
             }
           },
-          sort: { saleDate: -1 }
-        }) as any
-        
-        const sales = salesResults.cursor?.firstBatch || []
-        
-        // Transform and calculate metrics
+          orderBy: { saleDate: "desc" }
+        }) as any[]
+
+        // Fetch BurnBox sales using Prisma
+        const burnBoxSales = await prisma.burnBoxSale.findMany({
+          where: {
+            saleDate: {
+              gte: startDate,
+              lte: endDate
+            }
+          },
+          orderBy: { saleDate: "desc" }
+        }) as any[]
+
+        // Transform and calculate metrics for apparel sales
         let totalRevenue = 0
         let totalProfit = 0
-        let totalOrders = sales.length
-        
-        for (const sale of sales) {
-          const productId = typeof sale.productId === 'object' && sale.productId?.$oid 
-            ? sale.productId.$oid 
+        let totalOrders = apparelSales.length + burnBoxSales.length
+
+        // Process apparel sales
+        for (const sale of apparelSales) {
+          const productId = typeof sale.productId === 'object' && sale.productId?.$oid
+            ? sale.productId.$oid
             : sale.productId
-          
+
           let product = null
           if (productId) {
             try {
@@ -97,20 +107,29 @@ export async function GET(request: Request) {
               console.error('Error fetching product:', e)
             }
           }
-          
+
           const costPrice = product?.costPrice || 0
           const quantity = sale.quantity || 0
           const discountAmount = (sale.totalPrice || 0) * ((sale.discountPercentage || 0) / 100)
           const finalPrice = (sale.totalPrice || 0) - discountAmount
           const totalCost = costPrice * quantity
           const grossProfit = finalPrice - totalCost
-          
+
           totalRevenue += finalPrice
           totalProfit += grossProfit
         }
-        
+
+        // Process BurnBox sales (they already have profit calculated)
+        for (const sale of burnBoxSales) {
+          const totalPrice = sale.totalPrice || 0
+          const profit = sale.profit || 0
+
+          totalRevenue += totalPrice
+          totalProfit += profit
+        }
+
         const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0
-        
+
         return {
           totalRevenue,
           totalProfit,
@@ -145,43 +164,6 @@ export async function GET(request: Request) {
     const ordersTrend = calculateTrend(currentPeriodData.totalOrders, previousPeriodData.totalOrders)
     const aovTrend = calculateTrend(currentPeriodData.avgOrderValue, previousPeriodData.avgOrderValue)
     const earningTrend = calculateTrend(currentPeriodData.totalRevenue, previousPeriodData.totalRevenue)
-
-    // Also fetch burn box sales for comprehensive data
-    let burnBoxStats = {
-      totalSales: 0,
-      totalRevenue: 0,
-      totalProfit: 0,
-      totalOrders: 0,
-      avgOrderValue: 0
-    }
-    
-    try {
-      // Build URL with date parameters if available
-      const burnBoxParams = new URLSearchParams()
-      if (session?.user?.role === 'ADMIN') {
-        burnBoxParams.append('allSales', 'true')
-      }
-      if (dateFrom) burnBoxParams.append('dateFrom', dateFrom)
-      if (dateTo) burnBoxParams.append('dateTo', dateTo)
-      
-      const burnBoxResponse = await fetch(`${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/burnbox-sales?${burnBoxParams.toString()}`)
-      if (burnBoxResponse.ok) {
-        const burnBoxData = await burnBoxResponse.json()
-        if (burnBoxData.stats) {
-          burnBoxStats = {
-            totalSales: burnBoxData.stats.totalSales || 0,
-            totalRevenue: burnBoxData.stats.totalRevenue || 0,
-            totalProfit: burnBoxData.stats.totalProfit || 0,
-            totalOrders: burnBoxData.stats.totalRecipesSold || 0,
-            avgOrderValue: burnBoxData.stats.totalSales > 0 
-              ? burnBoxData.stats.totalRevenue / burnBoxData.stats.totalSales 
-              : 0
-          }
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching burn box stats:", error)
-    }
 
     // Calculate daily breakdown for the selected date range
     const getDailySales = async (startDate: Date, endDate: Date) => {
@@ -243,20 +225,20 @@ export async function GET(request: Request) {
     const expenseValue = currentPeriodData.totalRevenue - currentPeriodData.totalProfit
     const expensePercentage = maxMetric > 0 ? (expenseValue / maxMetric) * 100 : 40
 
-    // Combine regular sales and burn box sales
+    // Calculate combined stats (now includes both Sale and BurnBoxSale)
     const combinedStats = {
       totalSales: {
-        value: currentPeriodData.totalRevenue + burnBoxStats.totalRevenue,
+        value: currentPeriodData.totalRevenue,
         change: salesTrend,
         period: dateFrom && dateTo ? "Selected Range" : "Last 6 months"
       },
       totalProfit: {
-        value: currentPeriodData.totalProfit + burnBoxStats.totalProfit,
+        value: currentPeriodData.totalProfit,
         change: profitTrend,
         period: dateFrom && dateTo ? "Selected Range" : "Last One year"
       },
       totalOrders: {
-        value: currentPeriodData.totalOrders + burnBoxStats.totalOrders,
+        value: currentPeriodData.totalOrders,
         change: ordersTrend,
         period: dateFrom && dateTo ? "Selected Range" : "Last 4 months"
       },
@@ -279,7 +261,7 @@ export async function GET(request: Request) {
         const dayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
         const dayLabels = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
         const colors = ["var(--chart-5)", "var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-1)"]
-        
+
         return {
           day: dayNames[day.date.getDay()],
           label: dayLabels[day.date.getDay()],

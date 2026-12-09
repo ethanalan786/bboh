@@ -2,6 +2,7 @@
 
 import FDRProfileDropdown from "@/components/front-desk-role/fdr-profile-dropdown"
 import { FDRThemeToggle } from "@/components/front-desk-role/fdr-theme-toggle"
+import { ClockingSheet } from "@/components/front-desk-role/clocking-sheet"
 import { DashboardGlobalSearch } from "@/components/dashboard-global-search"
 import { GooeyInput } from "@/components/ui/gooey-input"
 import { SidebarTrigger } from "@/components/ui/sidebar"
@@ -98,6 +99,7 @@ export function FdrDashboardHeader({
       </div>
 
       <div className={cn("ml-auto flex items-center gap-2 sm:gap-3 shrink-0", showSidebarTrigger || leftContent ? "order-2 sm:order-3" : "")}>
+        <ClockingSheet />
         <FDRThemeToggle />
         <FDRProfileDropdown />
       </div>

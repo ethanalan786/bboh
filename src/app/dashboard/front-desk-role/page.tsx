@@ -703,7 +703,7 @@ const FrontDeskRoleDashboard = () => {
                     View All <ArrowRight size={12} />
                   </button>
                 </div>
-                <p className="text-xs text-neutral-400 dark:text-neutral-600 mb-4">
+                <p className="text-xs dark:text-neutral-600 mb-4">
                   {isToday
                     ? 'Current available stock (selected items)'
                     : `Stock overview for ${format(date, 'PPP')} (items sold on this date)`}
@@ -715,8 +715,8 @@ const FrontDeskRoleDashboard = () => {
                       {spinner}
                     </div>
                   ) : stockItems.length === 0 ? (
-                    <div className="col-span-5 border border-dashed border-neutral-300 dark:border-[#1e1e1e] bg-neutral-50 dark:bg-[#0d0d0d] rounded-xl p-8 flex flex-col items-center justify-center text-center">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-neutral-200 dark:bg-[#1e1e1e] text-neutral-400 dark:text-neutral-500 mb-2">
+                    <div className="col-span-5 border border-dashed dark:border-[#1e1e1e] dark:bg-[#0d0d0d] rounded-xl p-8 flex flex-col items-center justify-center text-center">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg dark:bg-[#1e1e1e] dark:text-neutral-500 mb-2">
                         <PackageSearch size={20} />
                       </div>
                       <h3 className={cn("text-lg font-medium mb-1", TITLE)}>

@@ -11,18 +11,14 @@ export async function middleware(req: NextRequest) {
   const isHomePage = req.nextUrl.pathname === '/'
   const isAdminPage = req.nextUrl.pathname.startsWith('/dashboard/admin')
   const isFrontDeskPage = req.nextUrl.pathname.startsWith('/dashboard/front-desk-role')
+  const isEmployeePage = req.nextUrl.pathname.startsWith('/dashboard/employee')
 
   // Redirect authenticated users away from auth pages to dashboard
   if (isAuth && isAuthPage) {
     return NextResponse.redirect(new URL('/dashboard', req.url))
   }
 
-  // Don't redirect if going to dashboard page itself (let it handle the redirect)
-  if (isDashboardPage && req.nextUrl.pathname === '/dashboard') {
-    return NextResponse.next()
-  }
-
-  // Redirect unauthenticated users from dashboard pages to login
+  // Redirect unauthenticated users from ALL dashboard pages to login
   if (!isAuth && isDashboardPage) {
     return NextResponse.redirect(new URL('/auth/login', req.url))
   }
@@ -36,9 +32,23 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(new URL('/dashboard/front-desk-role', req.url))
     }
 
-    // Prevent admin users from accessing front-desk pages
+    // Prevent admin users from accessing front-desk or employee pages
     if (isFrontDeskPage && userRole === 'ADMIN') {
       return NextResponse.redirect(new URL('/dashboard/admin', req.url))
+    }
+
+    // Prevent admin users from accessing employee pages
+    if (isEmployeePage && userRole === 'ADMIN') {
+      return NextResponse.redirect(new URL('/dashboard/admin', req.url))
+    }
+
+    // Prevent non-employee users from accessing employee pages
+    if (isEmployeePage && userRole !== 'FRONT_DESK') {
+      // Redirect admins to admin dashboard, others to front-desk
+      if (userRole === 'ADMIN') {
+        return NextResponse.redirect(new URL('/dashboard/admin', req.url))
+      }
+      return NextResponse.redirect(new URL('/dashboard/front-desk-role', req.url))
     }
   }
 

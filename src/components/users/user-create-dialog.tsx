@@ -23,7 +23,6 @@ import {
 interface UserFormData {
   name: string
   email: string
-  password: string
   role: string
   phone?: string
   address?: string
@@ -50,7 +49,6 @@ export function UserCreateDialog({ open, onOpenChange, onSubmit, isLoading }: Us
   const [formData, setFormData] = useState<UserFormData>({
     name: "",
     email: "",
-    password: "",
     role: "CUSTOMER",
     phone: "",
     address: "",
@@ -65,7 +63,6 @@ export function UserCreateDialog({ open, onOpenChange, onSubmit, isLoading }: Us
     setFormData({
       name: "",
       email: "",
-      password: "",
       role: "CUSTOMER",
       phone: "",
       address: "",
@@ -88,8 +85,6 @@ export function UserCreateDialog({ open, onOpenChange, onSubmit, isLoading }: Us
 
     if (!formData.name.trim()) newErrors.name = "Name is required"
     if (!formData.email.trim()) newErrors.email = "Email is required"
-    if (!formData.password.trim()) newErrors.password = "Password is required"
-    if (formData.password.length < 6) newErrors.password = "Password must be at least 6 characters"
     if (!formData.role) newErrors.role = "Role is required"
 
     setErrors(newErrors)
@@ -109,7 +104,9 @@ export function UserCreateDialog({ open, onOpenChange, onSubmit, isLoading }: Us
         <DialogHeader>
           <DialogTitle>Add New User</DialogTitle>
           <DialogDescription>
-            Create a new user account and assign role permissions.
+            Send an invite email to create a new user account. They will set their password when accepting the invite.
+            <br /><br />
+            <span className="text-amber-500">⚠️ Please tell the employee to check their spam folder if they don't receive the email within a few minutes.</span>
           </DialogDescription>
         </DialogHeader>
 
@@ -137,19 +134,6 @@ export function UserCreateDialog({ open, onOpenChange, onSubmit, isLoading }: Us
               className={errors.email ? "border-red-500" : ""}
             />
             {errors.email && <p className="text-sm text-red-500">{errors.email}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="password">Password *</Label>
-            <Input
-              id="password"
-              type="password"
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              placeholder="Password (min 6 characters)"
-              className={errors.password ? "border-red-500" : ""}
-            />
-            {errors.password && <p className="text-sm text-red-500">{errors.password}</p>}
           </div>
 
           <div className="space-y-2">
@@ -224,7 +208,7 @@ export function UserCreateDialog({ open, onOpenChange, onSubmit, isLoading }: Us
               Cancel
             </Button>
             <Button type="submit" disabled={isLoading}>
-              {isLoading ? "Creating..." : "Create User"}
+              {isLoading ? "Sending..." : "Send Invite"}
             </Button>
           </DialogFooter>
         </form>

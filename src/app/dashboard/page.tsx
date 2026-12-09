@@ -13,6 +13,8 @@ export default async function DashboardPage() {
 
   if (role === 'ADMIN') {
     redirect('/dashboard/admin')
+  } else if (role === 'FRONT_DESK') {
+    redirect('/dashboard/front-desk-role')
   } else {
     redirect('/dashboard/front-desk-role')
   }

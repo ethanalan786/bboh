@@ -14,32 +14,40 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url)
-    const limit = parseInt(searchParams.get('limit') || '100')
+    const limit = parseInt(searchParams.get('limit') || '50')
     const offset = parseInt(searchParams.get('offset') || '0')
 
-    const auditLogs = await prisma.auditLog.findMany({
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true
+    const [auditLogs, totalCount] = await Promise.all([
+      prisma.auditLog.findMany({
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              role: true
+            }
           }
-        }
-      },
-      // Sort by _id (ObjectId) instead of createdAt: MongoDB can use the _id
-      // index, avoiding an in-memory sort that exceeds the 32MB limit and
-      // fails once the collection grows. ObjectIds are time-ordered, so the
-      // result is equivalent for insert-only audit records.
-      orderBy: {
-        id: 'desc'
-      },
-      take: limit,
-      skip: offset
-    })
+        },
+        // Sort by _id (ObjectId) instead of createdAt: MongoDB can use the _id
+        // index, avoiding an in-memory sort that exceeds the 32MB limit and
+        // fails once the collection grows. ObjectIds are time-ordered, so the
+        // result is equivalent for insert-only audit records.
+        orderBy: {
+          id: 'desc'
+        },
+        take: limit,
+        skip: offset
+      }),
+      prisma.auditLog.count()
+    ])
 
-    return NextResponse.json(auditLogs)
+    return NextResponse.json({
+      data: auditLogs,
+      total: totalCount,
+      limit,
+      offset
+    })
   } catch (error) {
     console.error('Error fetching audit logs:', error)
     return NextResponse.json({ error: 'Failed to fetch audit logs' }, { status: 500 })
