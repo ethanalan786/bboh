@@ -1,6 +1,6 @@
 "use client";
 
-import { ClockingSheet } from '@/components/front-desk-role/clocking-sheet';
+import { ClockDisplay } from '@/components/front-desk-role/clock-display';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -35,17 +35,17 @@ const FrontDeskRoleDashboard = () => {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden font-saprona bg-white text-neutral-900 dark:bg-black dark:text-neutral-100">
+    <div className="flex min-h-screen font-saprona bg-white text-neutral-900 dark:bg-black dark:text-neutral-100">
       {/* Main area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-semibold mb-4 text-neutral-900 dark:text-neutral-100">
+      <div className="flex-1 flex flex-col min-w-0 items-center justify-start p-6 overflow-y-auto">
+        <div className="text-center w-full max-w-7xl py-8">
+          <h1 className="text-2xl font-semibold mb-2 text-neutral-900 dark:text-neutral-100">
             Welcome, {session?.user?.name?.split(' ')[0] || "User"}!
           </h1>
           <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-8">
-            Use the clock in button below to manage your time
+            Manage your time with the clock below
           </p>
-          <ClockingSheet />
+          <ClockDisplay />
         </div>
       </div>
     </div>
