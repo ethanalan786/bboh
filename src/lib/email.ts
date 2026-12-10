@@ -7,14 +7,14 @@ interface EmailOptions {
   text?: string
 }
 
-// ── Burn Box brand palette ───────────────────────────────
+// ── Burn Box brand palette (light theme) ─────────────────
 const BRAND = {
   black: '#0A0A0A',
-  charcoal: '#1A1A1A',
   green: '#5B8A32',
   greenDark: '#4A7228',
+  greenTint: '#F4F7EF',
+  greenBorder: '#CFE0BF',
   cream: '#EFEDE6',
-  creamDark: '#E2DFD5',
   white: '#FFFFFF',
   textDark: '#1A1A1A',
   textMuted: '#5F5F5A',
@@ -68,10 +68,6 @@ export async function sendEmployeeInviteEmail(
   role?: string,
   userName?: string
 ) {
-  const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000'
-  // Place your white-on-black logo at /public/email-logo.png (approx. 480x120, transparent PNG)
-  const logoUrl = process.env.EMAIL_LOGO_URL || `${baseUrl}/email-logo.png`
-
   const roleLabel = role
     ? role.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())
     : 'Employee'
@@ -111,31 +107,40 @@ export async function sendEmployeeInviteEmail(
 
         <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:${BRAND.white};border-radius:14px;overflow:hidden;border:1px solid ${BRAND.border};">
 
-          <!-- Header / brand band -->
-          <tr>
-            <td align="center" style="background:${BRAND.black};padding:36px 24px 30px;">
-              <img src="${logoUrl}" width="240" alt="Burn Box Operations Hub" style="display:block;width:240px;max-width:100%;height:auto;border:0;">
-              <!--[if !mso]><!-->
-              <div style="display:none;font-size:0;line-height:0;">Burn Box</div>
-              <!--<![endif]-->
-            </td>
-          </tr>
-
           <!-- Brand stripe (black / green split) -->
           <tr>
             <td style="padding:0;font-size:0;line-height:0;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td width="50%" height="6" style="background:${BRAND.charcoal};font-size:0;line-height:0;">&nbsp;</td>
+                  <td width="50%" height="6" style="background:${BRAND.black};font-size:0;line-height:0;">&nbsp;</td>
                   <td width="50%" height="6" style="background:${BRAND.green};font-size:0;line-height:0;">&nbsp;</td>
                 </tr>
               </table>
             </td>
           </tr>
 
+          <!-- Text wordmark -->
+          <tr>
+            <td align="center" style="padding:32px 24px 0;">
+              <div style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:${BRAND.black};line-height:1.1;">
+                Burn <span style="color:${BRAND.green};">Box</span>
+              </div>
+              <div style="font-size:13px;letter-spacing:1.5px;color:${BRAND.textMuted};margin-top:4px;">
+                Operations Hub
+              </div>
+            </td>
+          </tr>
+
+          <!-- Divider -->
+          <tr>
+            <td class="px" style="padding:28px 48px 0;">
+              <div style="height:1px;background:${BRAND.border};line-height:1px;font-size:0;">&nbsp;</div>
+            </td>
+          </tr>
+
           <!-- Heading -->
           <tr>
-            <td class="px" align="center" style="padding:40px 48px 8px;">
+            <td class="px" align="center" style="padding:32px 48px 8px;">
               <h1 class="h1" style="margin:0;font-size:28px;line-height:1.25;font-weight:700;color:${BRAND.textDark};letter-spacing:-0.4px;">
                 You're Invited to Join <span style="color:${BRAND.green};">the Team</span>
               </h1>
@@ -190,11 +195,11 @@ export async function sendEmployeeInviteEmail(
           <!-- Fallback link -->
           <tr>
             <td class="px" style="padding:28px 48px 0;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BRAND.black};border-radius:8px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BRAND.cream};border:1px solid ${BRAND.border};border-radius:8px;">
                 <tr>
                   <td style="padding:16px 18px;">
-                    <div style="font-size:12px;color:#A3A39C;margin-bottom:6px;">Or copy and paste this link into your browser:</div>
-                    <div style="font-size:13px;color:#8DBF5E;word-break:break-all;font-family:Menlo,Monaco,'Courier New',monospace;">${inviteLink}</div>
+                    <div style="font-size:12px;color:${BRAND.textMuted};margin-bottom:6px;">Or copy and paste this link into your browser:</div>
+                    <div style="font-size:13px;color:${BRAND.greenDark};word-break:break-all;font-family:Menlo,Monaco,'Courier New',monospace;">${inviteLink}</div>
                   </td>
                 </tr>
               </table>
@@ -204,7 +209,7 @@ export async function sendEmployeeInviteEmail(
           <!-- Expiry notice -->
           <tr>
             <td class="px" style="padding:20px 48px 0;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F7EF;border:1px solid #CFE0BF;border-radius:8px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BRAND.greenTint};border:1px solid ${BRAND.greenBorder};border-radius:8px;">
                 <tr>
                   <td style="padding:14px 18px;font-size:14px;line-height:1.6;color:${BRAND.greenDark};">
                     <strong>Heads up:</strong> this invite link expires in <strong>5 days</strong>. Please set up your account before then.
@@ -215,7 +220,7 @@ export async function sendEmployeeInviteEmail(
           </tr>
 
           <tr>
-            <td class="px" style="padding:24px 48px 40px;">
+            <td class="px" style="padding:24px 48px 36px;">
               <p style="margin:0;font-size:14px;line-height:1.6;color:${BRAND.textMuted};">
                 If you didn't expect this invitation, you can safely ignore this email.
               </p>
@@ -224,13 +229,9 @@ export async function sendEmployeeInviteEmail(
 
           <!-- Footer -->
           <tr>
-            <td align="center" style="background:${BRAND.black};padding:24px;">
-              <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:${BRAND.white};">
-                Burn <span style="color:${BRAND.green};">Box</span>
-                <span style="font-weight:400;color:#A3A39C;"> Operations Hub</span>
-              </p>
-              <p style="margin:0 0 4px;font-size:12px;color:#8A8A84;">This is an automated message. Please do not reply.</p>
-              <p style="margin:0;font-size:12px;color:#6B6B66;">&copy; ${year} Burn Box Operations Hub</p>
+            <td align="center" style="background:${BRAND.cream};border-top:1px solid ${BRAND.border};padding:22px 24px;">
+              <p style="margin:0 0 4px;font-size:12px;color:${BRAND.textMuted};">This is an automated message. Please do not reply.</p>
+              <p style="margin:0;font-size:12px;color:#8A8A84;">&copy; ${year} Burn Box Operations Hub</p>
             </td>
           </tr>
 
@@ -249,7 +250,7 @@ You're Invited to Join the Team
 
 ${greeting}
 
-${invitedByName ? `${invitedByName} has` : 'You have been'} invited you to join Burn Box Operations Hub as ${roleLabel}.
+${invitedByName ? `${invitedByName} has invited you` : 'You have been invited'} to join Burn Box Operations Hub as ${roleLabel}.
 
 Set up your account here:
 ${inviteLink}
