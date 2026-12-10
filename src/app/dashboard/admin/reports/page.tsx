@@ -9,6 +9,7 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import {
     SidebarInset,
@@ -34,12 +35,14 @@ import {
     ShoppingBag,
     Truck,
     Users,
-    Utensils
+    Utensils,
+    X
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 type Trend = "up" | "down";
 
@@ -171,6 +174,8 @@ function ReportCard({ number, icon, title, description, access, route, theme = "
 export default function SalesProfitabilityReportsPage() {
     const { data: session, status } = useSession();
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const context = searchParams.get("context") || ""; // "burn-box", "box-apparel", or ""
 
     const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({
         from: new Date(2026, 8, 1),
@@ -472,6 +477,18 @@ export default function SalesProfitabilityReportsPage() {
         return bookmarks.some(b => b.reportId === reportId);
     };
 
+    // Filter reports based on context
+    const filterReportsByContext = (reports: Array<{ access: [AccessTag, string] }>) => {
+        if (!context) return reports; // Show all if no context
+
+        const contextTag = context === "burn-box" ? "Burn Box" : "Box Apparel";
+
+        return reports.filter(report => {
+            const [accessTag] = report.access;
+            return accessTag === "Both" || accessTag === contextTag;
+        });
+    };
+
     const salesReports: Array<{
         number: string;
         icon: React.ReactNode;
@@ -668,14 +685,29 @@ export default function SalesProfitabilityReportsPage() {
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                             <div>
                                 <h1 className="text-2xl font-bold text-white mb-1">
-                                    Reports
+                                    {context === "burn-box" ? "Burn Box Reports" : context === "box-apparel" ? "Box Apparel Reports" : "Reports"}
                                 </h1>
                                 <p className="text-sm text-white/40">
-                                    View sales, profitability, and inventory reports across your business.
+                                    {context === "burn-box"
+                                        ? "View Burn Box sales, profitability, and inventory reports."
+                                        : context === "box-apparel"
+                                        ? "View Box Apparel sales, profitability, and inventory reports."
+                                        : "View sales, profitability, and inventory reports across your business."}
                                 </p>
                             </div>
                             {/* Filter Controls */}
                             <div className="flex items-center gap-2 w-full sm:w-auto">
+                                {context && (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => router.push("/dashboard/admin/reports")}
+                                        className="gap-2"
+                                    >
+                                        <X size={16} />
+                                        View All Reports
+                                    </Button>
+                                )}
                                 <DateRangePicker
                                     value={dateRange}
                                     onChange={setDateRange}
@@ -697,6 +729,13 @@ export default function SalesProfitabilityReportsPage() {
                                         const allReports = [...salesReports, ...inventoryReports, ...purchasingReports, ...automatedReports];
                                         const report = allReports.find(r => r.route === bookmark.reportId);
                                         if (!report) return null;
+
+                                        // Filter bookmarked reports by context
+                                        const contextTag = context === "burn-box" ? "Burn Box" : context === "box-apparel" ? "Box Apparel" : null;
+                                        if (context && contextTag) {
+                                            const [accessTag] = report.access;
+                                            if (accessTag !== "Both" && accessTag !== contextTag) return null;
+                                        }
 
                                         return (
                                             <ReportCard
@@ -738,7 +777,7 @@ export default function SalesProfitabilityReportsPage() {
 
                             {/* Report Cards */}
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                                {salesReports.map((report) => (
+                                {filterReportsByContext(salesReports).map((report) => (
                                     <ReportCard
                                         key={report.number}
                                         {...report}
@@ -777,7 +816,7 @@ export default function SalesProfitabilityReportsPage() {
 
                             {/* Report Cards */}
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                                {inventoryReports.map((report) => (
+                                {filterReportsByContext(inventoryReports).map((report) => (
                                     <ReportCard
                                         key={report.number}
                                         {...report}
@@ -816,7 +855,7 @@ export default function SalesProfitabilityReportsPage() {
 
                             {/* Report Cards */}
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                                {purchasingReports.map((report) => (
+                                {filterReportsByContext(purchasingReports).map((report) => (
                                     <ReportCard
                                         key={report.number}
                                         {...report}
@@ -834,7 +873,7 @@ export default function SalesProfitabilityReportsPage() {
 
                             {/* Report Cards */}
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                                {automatedReports.map((report) => (
+                                {filterReportsByContext(automatedReports).map((report) => (
                                     <ReportCard
                                         key={report.number}
                                         {...report}

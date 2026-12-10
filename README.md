@@ -1,49 +1,125 @@
 # Burn Box Operations Hub
 
-A comprehensive operations management system for Burn Box, designed to handle inventory tracking, sales management, recipe management, and financial reporting across multiple product categories including smoothies, drinks, apparel, and accessories.
+A comprehensive operations management system for Burn Box, designed to handle inventory tracking, sales management, recipe management, employee time tracking, and financial reporting across multiple product categories including smoothies, drinks, apparel, and accessories.
+
+## Recent Updates
+
+### December 2026
+- **Signup page dark mode** - The signup page now supports dark mode, adapting to system theme preferences
+- **Signup email recipient** - Signup requests are now sent to `whitney@burnboxbelize.com`
+- **Front Desk simplification** - Front Desk staff now have access only to the time clock functionality. Other features (Sales, Stock, Customers, etc.) are temporarily disabled
+- **New Clock Display component** - Added an on-page clock display with real-time timer, progress ring, and session history
+- **Improved time tracking** - Enhanced employee time tracking with visual progress indicators and better UX
 
 ## Features
 
-### 📊 Dashboard & Analytics
-- **Role-based dashboards** for Admin and Front Desk staff
-- **Real-time sales tracking** with detailed metrics and trends
-- **Financial reporting** including COGS, gross profit, and profitability analysis
-- **Inventory management** with stock level monitoring and alerts
-- **Audit trail** for tracking all system changes and transactions
+### 📊 Admin Dashboard
 
-### 🛒 Sales Management
-- **Burn Box sales** - Recipe-based product sales with automatic ingredient deduction
-- **Apparel sales** - Clothing and accessories inventory management
+#### Overview & Analytics
+- **Real-time dashboard** with key metrics (total sales, revenue, low stock items)
+- **Date range filtering** for all reports and analytics
+- **Quick stats cards** showing vital business KPIs at a glance
+- **Financial breakdown** including COGS, gross profit, and net profit
+
+#### Sales Management
+- **Record Burn Box sales** - Recipe-based product sales with automatic ingredient deduction
+- **Record Apparel sales** - Clothing and accessories inventory management
+- **Sales history** - View and filter all sales transactions
 - **Customer tracking** - Sales linked to customer accounts
-- **Payment method management** - Multiple payment options
+- **Payment method management** - Multiple payment options (Cash, Card, etc.)
 - **Sales returns and adjustments** - Handle returns and inventory corrections
+- **Recent sales feed** - Live view of latest transactions
 
-### 📦 Inventory Management
+#### Inventory Management
 - **Multi-category inventory** - Burn Box, Apparel, Drinks, Accessories
-- **Supplier management** - Track supplier information and relationships
-- **Stock history tracking** - Complete audit trail of inventory changes
+- **Stock availability** - Real-time stock levels with visual indicators
+- **Stock history** - Complete audit trail of inventory changes
 - **Low stock alerts** - Automated notifications for reordering
 - **Cost breakdown tracking** - Material, labor, shipping, and overhead costs
+- **Stock adjustments** - Handle wastage, damage, expiry, and physical counts
+- **Supplier management** - Track supplier information and relationships
 
-### 🥤 Recipe & Ingredient Management
+#### Recipe & Ingredient Management
 - **Recipe creation** - Build and manage smoothie/drink recipes
 - **Ingredient tracking** - Monitor ingredient quantities and costs
 - **Automatic cost calculation** - Recipe costs based on ingredient prices
-- **Stock adjustments** - Handle wastage, damage, expiry, and physical counts
 - **Unit conversion** - Support for multiple measurement units
+- **Recipe status management** - Active/Inactive recipe states
+- **Ingredient availability checking** - Real-time stock validation before sales
 
-### 📈 Reporting
+#### Reporting
 - **Sales reports** - Daily, weekly, and monthly sales analysis
 - **Inventory reports** - Movement, on-hand, and retail value reports
 - **Profitability reports** - Product and recipe profitability analysis
 - **Employee sales reports** - Track individual staff performance
 - **GymMaster integration** - External sales data reconciliation
+- **Export functionality** - Download reports in various formats
+
+#### Employee & Attendance Management
+- **Employee profiles** - Manage staff information, roles, and contact details
+- **Time tracking** - Clock in/out functionality with real-time timer
+- **Break management** - Start/end break tracking
+- **Attendance timeline** - Visual view of employee attendance patterns with calendar integration
+- **Working hours calculation** - Automatic calculation of total worked hours
+- **Late arrival tracking** - Flag and track late clock-ins
+- **Session history** - Complete record of all clock-in sessions with detailed notes
+- **Attendance reports** - Filter by date range, employee, or status
+- **Export attendance data** - Download attendance records for payroll
+
+#### Settings & Configuration
+- **User management** - Create, edit, and deactivate user accounts
+- **Role assignment** - Assign appropriate roles to users
+- **Integrations** - Configure GymMaster API integration
+- **System settings** - Configure application-wide preferences
+
+### 🕐 Front Desk Dashboard
+
+#### Time Clock (Currently Active)
+- **Clock in/out** - Simple one-click clock in and clock out
+- **Break management** - Start and end breaks with ease
+- **Real-time timer** - Live display of current session duration with second-by-second updates
+- **Daily summary** - View total worked time and break time for the day
+- **Session history** - List of all clock-in sessions for the current day with time ranges
+- **Note support** - Add notes to clock-in/out actions for record-keeping
+- **Status indicators** - Visual feedback for current status (Working, On Break, Not Clocked In) with pulsing animations
+- **Progress tracking** - Visual progress ring showing daily work goal (8 hours)
+- **Auto-refresh** - Clock status refreshes every 30 seconds and when tab regains focus
+- **Late arrival detection** - Flags late clock-ins for attendance tracking
+- **Dark mode support** - Time clock adapts to system theme preference
+
+*Note: Other Front Desk features (Sales, Stock, Customers, etc.) are temporarily disabled. Staff currently have access only to the time clock functionality.*
 
 ### 🔐 Authentication & Authorization
+
+#### User Access
 - **NextAuth.js integration** - Secure authentication system
 - **Role-based access control** - Admin, Front Desk, Inventory, and Customer roles
-- **User management** - Admin can create and manage user accounts
 - **Session management** - Secure session handling with automatic redirects
+- **Login system** - Email and password authentication
+- **Password reset** - Self-service password recovery via email
+
+#### Signup & Access Requests
+- **Public signup page** - Request access to the Operations Hub
+- **Role selection** - Choose from Front Desk, Inventory Manager, or Customer roles
+- **Email notifications** - Signup requests sent to admin (whitney@burnboxbelize.com)
+- **Reason for access** - Users can explain why they need access
+- **Dark mode support** - Signup page adapts to system theme preference
+
+### 🎨 User Interface
+
+#### Design Features
+- **Dark mode support** - Full dark mode theme across all pages
+- **Responsive design** - Works seamlessly on desktop, tablet, and mobile
+- **Modern UI components** - Built with shadcn/ui and Radix UI
+- **Smooth animations** - Subtle transitions and animations for better UX
+- **Accessible design** - WCAG compliant with proper contrast ratios
+- **Visual feedback** - Clear indicators for all user actions
+
+#### Navigation
+- **Admin sidebar** - Easy navigation to all admin features
+- **Breadcrumbs** - Clear navigation path indicators
+- **Quick search** - Global search functionality across products, recipes, sales, and customers
+- **Mobile menu** - Responsive navigation for mobile devices
 
 ## Tech Stack
 
@@ -52,11 +128,13 @@ A comprehensive operations management system for Burn Box, designed to handle in
 - **Database**: MongoDB with Prisma ORM
 - **Authentication**: NextAuth.js 4.24.15
 - **Styling**: Tailwind CSS 4
+- **Theme**: next-themes for dark mode support
 - **UI Components**: Radix UI, shadcn/ui
 - **Charts**: Recharts
 - **Icons**: Lucide React, Tabler Icons, HugeIcons
 - **Forms**: React Day Picker, Framer Motion
 - **Email**: Nodemailer
+- **Date Handling**: date-fns
 
 ## Getting Started
 
@@ -92,13 +170,16 @@ DATABASE_URL="mongodb://localhost:27017/burn-box-operations"
 NEXTAUTH_URL="http://localhost:3000"
 NEXTAUTH_SECRET="your-secret-key-here"
 
-# SMTP Configuration (for employee invite emails)
+# SMTP Configuration (for employee invite emails and signup requests)
 SMTP_HOST="smtp.gmail.com"
 SMTP_PORT="587"
 SMTP_SECURE="false"
 SMTP_USER="your-email@gmail.com"
 SMTP_PASSWORD="your-app-password"
 SMTP_FROM="your-email@gmail.com"
+
+# Admin email for signup requests (default: whitney@burnboxbelize.com)
+ADMIN_EMAIL="whitney@burnboxbelize.com"
 ```
 
 **Note for Gmail users:** If using Gmail for SMTP, you'll need to:
@@ -135,17 +216,22 @@ npm run dev
 
 ### Admin
 - Full access to all features
-- User management
+- Dashboard with comprehensive analytics
+- Sales management (Burn Box and Apparel)
+- Complete inventory control and stock management
+- Recipe and ingredient management
+- Employee management and attendance tracking
+- Access to all reports and analytics
+- User and role management
 - Supplier management
-- Complete inventory control
-- Access to all reports
+- System settings and integrations
 - Audit trail viewing
 
 ### Front Desk
-- Record sales (Burn Box and Apparel)
-- View stock availability
-- Customer management
-- Limited reporting access
+- **Time clock functionality** - Clock in/out with break management
+- Real-time session timer
+- Daily attendance summary
+- *Note: Other features (Sales, Stock, Customers) are temporarily disabled*
 - Profile management
 
 ### Inventory
@@ -153,6 +239,7 @@ npm run dev
 - Inventory adjustments
 - Supplier access
 - Purchase management
+- Stock history viewing
 
 ### Customer
 - View personal purchase history
@@ -162,34 +249,77 @@ npm run dev
 
 The application uses MongoDB with the following main models:
 
-- **User** - User accounts with roles and contact information
-- **Product** - Inventory items with cost and pricing
-- **Sale** - Sales transactions with customer and payment details
-- **Ingredient** - Recipe ingredients with unit measurements
-- **Recipe** - Product recipes with ingredient breakdowns
-- **Supplier** - Supplier information and relationships
-- **AuditLog** - System change tracking
-- **GymMasterSale** - External sales integration
+- **User** - User accounts with roles (ADMIN, FRONT_DESK, INVENTORY, CUSTOMER), contact information, and profile settings
+- **Product** - Inventory items with categories (BURN_BOX, APPAREL), cost breakdown, pricing, stock levels, and images
+- **Sale** - Sales transactions linked to products, customers, payment methods, and employees
+- **BurnBoxSale** - Specialized sales records for Burn Box recipe-based products
+- **Ingredient** - Recipe ingredients with unit measurements, stock levels, and cost information
+- **Recipe** - Product recipes with ingredient breakdowns, status (active/inactive), and automatic cost calculation
+- **Supplier** - Supplier information, contact details, and relationships
+- **Customer** - Customer profiles with contact information and purchase history
+- **PaymentMethod** - Configurable payment options (Cash, Card, etc.)
+- **AuditLog** - Complete system change tracking for compliance and debugging
+- **EmployeeClock** - Employee time tracking records with clock-in/out times, breaks, and notes
+- **GymMasterSale** - External sales integration for data reconciliation
 
 ## Project Structure
 
 ```
 src/
 ├── app/
-│   ├── auth/                 # Authentication pages
-│   ├── dashboard/            # Dashboard layouts
-│   │   ├── admin/           # Admin dashboard
-│   │   └── front-desk-role/ # Front desk dashboard
-│   └── api/                 # API routes
+│   ├── auth/                      # Authentication pages
+│   │   ├── login/                # Login page
+│   │   ├── passwordreset/        # Password reset
+│   │   └── employee-setup/       # Employee setup/invitation
+│   ├── signup/                   # Public signup page with dark mode
+│   ├── dashboard/                # Dashboard layouts
+│   │   ├── admin/                # Admin dashboard
+│   │   │   ├── attendance/       # Employee attendance & time tracking
+│   │   │   ├── adjustments/      # Inventory adjustments
+│   │   │   ├── customers/        # Customer management
+│   │   │   ├── employees/        # Employee management
+│   │   │   ├── ingredients/      # Ingredient management
+│   │   │   ├── inventory/        # Inventory management
+│   │   │   ├── products/         # Product management
+│   │   │   ├── recipes/          # Recipe management
+│   │   │   ├── reports/          # Sales & financial reports
+│   │   │   ├── sales/            # Sales management
+│   │   │   ├── settings/         # System settings
+│   │   │   └── suppliers/       # Supplier management
+│   │   └── front-desk-role/      # Front desk dashboard
+│   │       ├── adjustments/      # (Temporarily disabled)
+│   │       ├── customers/        # (Temporarily disabled)
+│   │       ├── help/             # (Temporarily disabled)
+│   │       ├── record-sale/      # (Temporarily disabled)
+│   │       ├── sales/            # (Temporarily disabled)
+│   │       ├── stock/            # (Temporarily disabled)
+│   │       └── stock/history/    # (Temporarily disabled)
+│   └── api/                      # API routes
+│       ├── auth/                 # Authentication APIs
+│       ├── employee-clock/       # Time clock API
+│       ├── ingredients/          # Ingredient APIs
+│       ├── inventory/             # Inventory APIs
+│       ├── payment-methods/      # Payment method APIs
+│       ├── products/             # Product APIs
+│       ├── recipes/              # Recipe APIs
+│       ├── sales/                # Sales APIs
+│       ├── search/               # Global search API
+│       └── suppliers/            # Supplier APIs
 ├── components/
-│   ├── adjustments/         # Inventory adjustment components
-│   ├── charts/              # Chart components
-│   ├── inventory/           # Inventory management components
-│   ├── products/            # Product management components
-│   ├── recipes/             # Recipe management components
-│   ├── sales/               # Sales components
-│   └── ui/                  # UI components
-└── lib/                     # Utility functions and configurations
+│   ├── adjustments/              # Inventory adjustment components
+│   ├── admin-role/               # Admin-specific components
+│   ├── charts/                   # Chart components
+│   ├── front-desk-role/          # Front desk components
+│   │   ├── clock-display.tsx     # On-page time clock display
+│   │   ├── clocking-sheet.tsx    # Sheet-based time clock
+│   │   ├── fdr-sidebar.tsx       # Front desk sidebar
+│   │   └── feature-disabled.tsx  # Disabled feature placeholder
+│   ├── inventory/                # Inventory management components
+│   ├── products/                 # Product management components
+│   ├── recipes/                  # Recipe management components
+│   ├── sales/                    # Sales components
+│   └── ui/                       # UI components (shadcn/ui)
+└── lib/                         # Utility functions and configurations
 ```
 
 ## Deployment
@@ -203,13 +333,16 @@ DATABASE_URL="mongodb://your-production-db"
 NEXTAUTH_URL="https://your-domain.com"
 NEXTAUTH_SECRET="your-production-secret"
 
-# SMTP Configuration (for employee invite emails)
+# SMTP Configuration (for employee invite emails and signup requests)
 SMTP_HOST="your-smtp-host"
 SMTP_PORT="587"
 SMTP_SECURE="false"
 SMTP_USER="your-smtp-username"
 SMTP_PASSWORD="your-smtp-password"
 SMTP_FROM="your-from-email"
+
+# Admin email for signup requests
+ADMIN_EMAIL="whitney@burnboxbelize.com"
 ```
 
 ### GymMaster Integration
@@ -247,3 +380,30 @@ For support and questions, please contact the development team or create an issu
 ## License
 
 This project is proprietary software. All rights reserved.
+
+## Changelog
+
+### Version History
+
+#### v1.0 (December 2026)
+- Initial release with core functionality
+- Admin dashboard with sales, inventory, recipe, and reporting features
+- Front desk time clock with break management
+- Employee attendance tracking
+- Signup page with dark mode support
+- Role-based access control
+- Dark mode support across all pages
+
+## Known Limitations
+
+### Temporarily Disabled Features
+The following Front Desk features are currently disabled and will show a "Feature Temporarily Disabled" message:
+- Record a Sale (Burn Box and Apparel sales)
+- Stock Availability viewing
+- Stock History
+- My Recent Sales
+- Adjustments
+- Customer Management
+- Help & Guide
+
+These features can be re-enabled by restoring the original page components when needed.

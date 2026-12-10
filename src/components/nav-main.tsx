@@ -24,6 +24,7 @@ import Link from "next/link"
 
 export function NavMain({
   items,
+  viewMode = "admin",
 }: {
   items: {
     title: string
@@ -35,7 +36,20 @@ export function NavMain({
       url: string
     }[]
   }[]
+  viewMode?: "admin" | "front-desk" | "inventory"
 }) {
+  // Filter items based on view mode
+  const filteredItems = items.map((item) => {
+    if (viewMode === "inventory" && item.items) {
+      // Filter out Sales from Burn Box and Box Apparel
+      const filteredSubItems = item.items.filter(
+        (subItem) => subItem.title !== "Sales"
+      )
+      return { ...item, items: filteredSubItems }
+    }
+    return item
+  })
+
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
@@ -64,7 +78,7 @@ export function NavMain({
         </SidebarMenu>
         <SidebarMenu>
           <SidebarGroupLabel>MAIN MENU</SidebarGroupLabel>
-          {items.map((item) => (
+          {filteredItems.map((item) => (
             <Collapsible
               key={item.title}
               defaultOpen={item.isActive}

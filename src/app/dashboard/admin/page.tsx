@@ -15,6 +15,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
 import {
     SidebarInset,
     SidebarProvider,
@@ -32,12 +33,14 @@ import {
     ShoppingCart,
     TrendingDown,
     TrendingUp,
-    Truck
+    Truck,
+    ArrowLeft
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type DateRange } from "react-day-picker";
+import { useViewMode } from "@/hooks/use-view-mode";
 
 
 type Trend = "up" | "down";
@@ -183,6 +186,7 @@ function BottomMetric({
 export default function SuppliersPage() {
     const { data: session, status } = useSession();
     const router = useRouter();
+    const { viewMode, setView } = useViewMode();
     const [dateRange, setDateRange] = useState<DateRange | undefined>();
     const [dashboardStats, setDashboardStats] = useState<any>({
         totalSales: { value: "$0", change: "0%", trend: "up" as const, period: "Today" },
@@ -203,6 +207,11 @@ export default function SuppliersPage() {
         weeklyChartData: []
     });
     const [isLoading, setIsLoading] = useState(true);
+
+    const handleBackToAdmin = () => {
+        setView("admin")
+        router.push("/dashboard/admin")
+    }
 
     // Set default date range to last 30 days
     useEffect(() => {
@@ -248,6 +257,8 @@ export default function SuppliersPage() {
         }
     }, [status, session, router]);
 
+    const isPreviewMode = viewMode !== "admin";
+
     return (
         <div className="font-archivo">
             <SidebarProvider>
@@ -274,16 +285,48 @@ export default function SuppliersPage() {
                     </header>
 
                     <div className="flex flex-1 flex-col gap-5 px-4 sm:gap-6 sm:px-6 pt-5">
-                        {/* Date Range Selector */}
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h1 className="text-2xl font-bold text-white mb-1">
-                                    Consolidated Report
-                                </h1>
-                                <p className="text-sm text-white/40">
-                                    Overview of sales, profit, and performance metrics
-                                </p>
+                        {/* Back to Admin button for preview mode */}
+                        {isPreviewMode && (
+                            <div className="flex justify-center">
+                                <Button
+                                    onClick={handleBackToAdmin}
+                                    variant="outline"
+                                    className="gap-2 border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-400 dark:hover:bg-amber-950/30"
+                                >
+                                    <ArrowLeft size={16} />
+                                    Back to Admin View
+                                </Button>
                             </div>
+                        )}
+
+                        {/* Show preview message in inventory view */}
+                        {isPreviewMode ? (
+                            <div className="flex-1 flex items-center justify-center py-20">
+                                <div className="text-center">
+                                    <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950/30 flex items-center justify-center mx-auto mb-4">
+                                        <Package size={32} className="text-amber-600 dark:text-amber-400" />
+                                    </div>
+                                    <h2 className="text-2xl font-semibold text-white mb-2">
+                                        {viewMode.charAt(0).toUpperCase() + viewMode.slice(1).replace('-', ' ')} View (Preview)
+                                    </h2>
+                                    <p className="text-white/60 max-w-md mx-auto">
+                                        Use the sidebar navigation to explore the inventory management features. 
+                                        The sidebar shows only the sections available to inventory staff.
+                                    </p>
+                                </div>
+                            </div>
+                        ) : (
+                            <>
+                                {/* Date Range Selector */}
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <h1 className="text-2xl font-bold text-white mb-1">
+                                            Consolidated Report
+                                        </h1>
+                                        <p className="text-sm text-white/40">
+                                            Overview of sales, profit, and performance metrics
+                                        </p>
+                                    </div>
                             <Popover>
                                 <PopoverTrigger>
                                     <div
@@ -450,17 +493,19 @@ export default function SuppliersPage() {
                                 </div>
                             )}
                         </div>
-                    </div>
-                    <div className="grid max-w-full grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 p-4 sm:gap-6 sm:p-6">
-                        <div className="md:col-span-1 lg:col-span-1">
-                            <OrdersOverviewCard />
+                        <div className="grid max-w-full grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 p-4 sm:gap-6 sm:p-6">
+                            <div className="md:col-span-1 lg:col-span-1">
+                                <OrdersOverviewCard />
+                            </div>
+                            <div className="md:col-span-1 lg:col-span-1">
+                                <LatestOrdersCard />
+                            </div>
+                            <div className="md:col-span-2 lg:col-span-1">
+                                <PopularProductCard dateRange={dateRange} />
+                            </div>
                         </div>
-                        <div className="md:col-span-1 lg:col-span-1">
-                            <LatestOrdersCard />
-                        </div>
-                        <div className="md:col-span-2 lg:col-span-1">
-                            <PopularProductCard dateRange={dateRange} />
-                        </div>
+                            </>
+                        )}
                     </div>
                 </SidebarInset>
             </SidebarProvider>

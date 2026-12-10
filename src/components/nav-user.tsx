@@ -22,10 +22,12 @@ import {
 } from "@/components/ui/sidebar"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { UnfoldMoreIcon, SparklesIcon, CheckmarkBadgeIcon, CreditCardIcon, NotificationIcon, LogoutIcon, Sun01Icon, Moon02Icon, HelpCircleIcon } from "@hugeicons/core-free-icons"
-import { signOut } from "next-auth/react"
+import { signOut, useSession } from "next-auth/react"
+import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 import { Switch } from "@/components/ui/motion-switch"
+import { useViewMode } from "@/hooks/use-view-mode"
 
 export function NavUser({
   user,
@@ -38,6 +40,29 @@ export function NavUser({
 }) {
   const { isMobile } = useSidebar()
   const { theme, setTheme } = useTheme()
+  const { data: session } = useSession()
+  const router = useRouter()
+  const { viewMode, setView } = useViewMode()
+
+  // Handle view switching
+  const handleViewSwitch = (newView: "admin" | "front-desk" | "inventory") => {
+    setView(newView)
+
+    // Redirect to appropriate dashboard with view parameter
+    switch (newView) {
+      case "admin":
+        // Remove view parameter and refresh
+        window.location.href = "/dashboard/admin"
+        break
+      case "front-desk":
+        router.push("/dashboard/front-desk-role")
+        break
+      case "inventory":
+        // Add view parameter and refresh
+        window.location.href = "/dashboard/admin?view=inventory"
+        break
+    }
+  }
 
   const handleLogout = () => {
     signOut({ callbackUrl: '/' })
@@ -46,6 +71,9 @@ export function NavUser({
   const handleThemeToggle = () => {
     setTheme(theme === "dark" ? "light" : "dark")
   }
+
+  // Only show switch view option for admins
+  const isAdmin = session?.user?.role === "ADMIN"
 
   return (
     <SidebarMenu>
@@ -131,6 +159,38 @@ export function NavUser({
                </Link>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            {isAdmin && (
+              <>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="px-2 text-xs text-muted-foreground flex items-center gap-2">
+                    <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} className="size-3" />
+                    Switch View
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onClick={() => handleViewSwitch("admin")}
+                    className={viewMode === "admin" ? "bg-neutral-100 dark:bg-neutral-800" : ""}
+                  >
+                    <HugeiconsIcon icon={CheckmarkBadgeIcon} strokeWidth={2} />
+                    Admin View
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleViewSwitch("front-desk")}
+                    className={viewMode === "front-desk" ? "bg-neutral-100 dark:bg-neutral-800" : ""}
+                  >
+                    <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} />
+                    Front Desk View
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleViewSwitch("inventory")}
+                    className={viewMode === "inventory" ? "bg-neutral-100 dark:bg-neutral-800" : ""}
+                  >
+                    <HugeiconsIcon icon={NotificationIcon} strokeWidth={2} />
+                    Inventory View
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+              </>
+            )}
             <DropdownMenuGroup>
               <Link href="/dashboard/admin/help" className="cursor-pointer">
               <DropdownMenuItem>

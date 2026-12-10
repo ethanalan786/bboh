@@ -37,8 +37,9 @@ import {
   Step,
   Steps,
 } from "@/components/help/doc-ui";
+import { useViewMode } from "@/hooks/use-view-mode";
 
-const SECTIONS = [
+const ALL_SECTIONS = [
   { id: "orientation", label: "Getting Around" },
   { id: "burn-box", label: "Burn Box" },
   { id: "apparel", label: "Box Apparel" },
@@ -50,10 +51,22 @@ const SECTIONS = [
   { id: "feedback", label: "Feedback & Account" },
 ];
 
+const INVENTORY_SECTIONS = [
+  { id: "orientation", label: "Getting Around" },
+  { id: "burn-box", label: "Burn Box" },
+  { id: "apparel", label: "Box Apparel" },
+  { id: "purchases", label: "Purchases" },
+  { id: "feedback", label: "Feedback & Account" },
+];
+
 export default function AdminHelpPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const { viewMode } = useViewMode();
   const [activeSection, setActiveSection] = useState("orientation");
+
+  // Filter sections based on view mode
+  const SECTIONS = viewMode === "inventory" ? INVENTORY_SECTIONS : ALL_SECTIONS;
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -78,7 +91,7 @@ export default function AdminHelpPage() {
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, []);
+  }, [SECTIONS]);
 
   if (status === "loading") {
     return (
@@ -122,9 +135,13 @@ export default function AdminHelpPage() {
                   <LifeBuoy className="h-5 w-5 text-[#8fb53c]" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-semibold text-white tracking-tight">Admin Help &amp; Guide</h1>
+                  <h1 className="text-2xl font-semibold text-white tracking-tight">
+                    {viewMode === "inventory" ? "Inventory Help &amp; Guide" : "Admin Help &amp; Guide"}
+                  </h1>
                   <p className="mt-0.5 text-sm text-white/40">
-                    Step-by-step instructions for every screen in the admin dashboard.
+                    {viewMode === "inventory"
+                      ? "Step-by-step instructions for inventory management features."
+                      : "Step-by-step instructions for every screen in the admin dashboard."}
                   </p>
                 </div>
               </div>
@@ -434,99 +451,107 @@ export default function AdminHelpPage() {
                 </DocSection>
 
                 {/* ── Reports ── */}
-                <DocBlock
-                  id="reports"
-                  title="Reports"
-                  path={["Sidebar", "REPORTS", "Reports"]}
-                  what="One hub for every business report: sales, profitability, inventory, purchasing, and automated weekly reports."
-                >
-                  <Steps>
-                    <Step title="Pick a report">
-                      Reports are grouped into colored sections — <em>Sales &amp; Profitability</em>, <em>Inventory</em>, <em>Purchasing</em>, and <em>Automated</em>. Click any report card to open it. Key metric cards at the top of each section summarize the selected period.
-                    </Step>
-                    <Step title="Set the date range">
-                      Use the <strong>date range picker</strong> at the top-right of the page to change the period all reports use.
-                    </Step>
-                    <Step title="Bookmark favorites">
-                      Click the <strong>bookmark icon</strong> on a report card to pin it — bookmarked reports appear in the yellow section at the top and in your sidebar under REPORTS for one-click access.
-                    </Step>
-                  </Steps>
-                </DocBlock>
+                {viewMode !== "inventory" && (
+                  <DocBlock
+                    id="reports"
+                    title="Reports"
+                    path={["Sidebar", "REPORTS", "Reports"]}
+                    what="One hub for every business report: sales, profitability, inventory, purchasing, and automated weekly reports."
+                  >
+                    <Steps>
+                      <Step title="Pick a report">
+                        Reports are grouped into colored sections — <em>Sales &amp; Profitability</em>, <em>Inventory</em>, <em>Purchasing</em>, and <em>Automated</em>. Click any report card to open it. Key metric cards at the top of each section summarize the selected period.
+                      </Step>
+                      <Step title="Set the date range">
+                        Use the <strong>date range picker</strong> at the top-right of the page to change the period all reports use.
+                      </Step>
+                      <Step title="Bookmark favorites">
+                        Click the <strong>bookmark icon</strong> on a report card to pin it — bookmarked reports appear in the yellow section at the top and in your sidebar under REPORTS for one-click access.
+                      </Step>
+                    </Steps>
+                  </DocBlock>
+                )}
 
                 {/* ── Users & Audit ── */}
-                <DocBlock
-                  id="users-audit"
-                  title="Users Management & Audit Trail"
-                  path={["Profile menu (bottom-left sidebar)", "Users Management / Audit Trail"]}
-                  what="Control who can log in and what they can do, and review a complete history of staff actions."
-                >
-                  <SubBlock name="Users Management" path={["Avatar menu", "Users Management"]} what="Create staff accounts, set roles, and remove access.">
-                    <Steps>
-                      <Step title="Add a user">
-                        Click <strong>Add User</strong> (top-right), fill in their details and role (<em>Admin</em>, <em>Front Desk</em>, <em>Inventory</em>, or <em>Customer</em>), and save. They&apos;ll be able to log in with the credentials you set.
-                      </Step>
-                      <Step title="Edit, deactivate, or delete">
-                        Use the <strong>⋯ menu</strong> on a user&apos;s row → <em>Edit</em>, <em>Reactivate</em> (inactive users), or <em>Delete</em>. You can&apos;t delete your own account, and the role filter buttons (All / Admin / Front Desk / Inventory / Customer) plus search help you find anyone quickly.
-                      </Step>
-                      <Step title="What happens on Delete">
-                        Users with no activity are deleted permanently (you&apos;ll be asked to type their name). Users with sales or history get a choice: <strong>Deactivate Only</strong> keeps all records and blocks their login, or <strong>Delete Everything</strong> permanently removes all their data — this requires typing their email to confirm.
-                      </Step>
-                    </Steps>
-                  </SubBlock>
+                {viewMode !== "inventory" && (
+                  <DocBlock
+                    id="users-audit"
+                    title="Users Management & Audit Trail"
+                    path={["Profile menu (bottom-left sidebar)", "Users Management / Audit Trail"]}
+                    what="Control who can log in and what they can do, and review a complete history of staff actions."
+                  >
+                    <SubBlock name="Users Management" path={["Avatar menu", "Users Management"]} what="Create staff accounts, set roles, and remove access.">
+                      <Steps>
+                        <Step title="Add a user">
+                          Click <strong>Add User</strong> (top-right), fill in their details and role (<em>Admin</em>, <em>Front Desk</em>, <em>Inventory</em>, or <em>Customer</em>), and save. They&apos;ll be able to log in with the credentials you set.
+                        </Step>
+                        <Step title="Edit, deactivate, or delete">
+                          Use the <strong>⋯ menu</strong> on a user&apos;s row → <em>Edit</em>, <em>Reactivate</em> (inactive users), or <em>Delete</em>. You can&apos;t delete your own account, and the role filter buttons (All / Admin / Front Desk / Inventory / Customer) plus search help you find anyone quickly.
+                        </Step>
+                        <Step title="What happens on Delete">
+                          Users with no activity are deleted permanently (you&apos;ll be asked to type their name). Users with sales or history get a choice: <strong>Deactivate Only</strong> keeps all records and blocks their login, or <strong>Delete Everything</strong> permanently removes all their data — this requires typing their email to confirm.
+                        </Step>
+                      </Steps>
+                    </SubBlock>
 
-                  <SubBlock name="Audit Trail" path={["Avatar menu", "Audit Trail"]} what="A searchable log of every staff action in the system.">
-                    <Steps>
-                      <Step title="Review staff activity">
-                        The table logs every significant action — sales created/adjusted/deleted, inventory updates, invoices, adjustments, and product changes — with the employee&apos;s name, a description, timestamp, and old→new values.
-                      </Step>
-                      <Step title="Filter the log">
-                        Use the <strong>search box</strong> (matches names, descriptions, IDs) and the <strong>action</strong> and <strong>entity</strong> dropdown filters to narrow results.
-                      </Step>
-                    </Steps>
-                  </SubBlock>
-                </DocBlock>
+                    <SubBlock name="Audit Trail" path={["Avatar menu", "Audit Trail"]} what="A searchable log of every staff action in the system.">
+                      <Steps>
+                        <Step title="Review staff activity">
+                          The table logs every significant action — sales created/adjusted/deleted, inventory updates, invoices, adjustments, and product changes — with the employee&apos;s name, a description, timestamp, and old→new values.
+                        </Step>
+                        <Step title="Filter the log">
+                          Use the <strong>search box</strong> (matches names, descriptions, IDs) and the <strong>action</strong> and <strong>entity</strong> dropdown filters to narrow results.
+                        </Step>
+                      </Steps>
+                    </SubBlock>
+                  </DocBlock>
+                )}
 
                 {/* ── Settings ── */}
-                <DocBlock
-                  id="settings"
-                  title="Settings"
-                  path={["Avatar menu", "Settings"]}
-                  what="Business profile, integrations, payment methods, product categories, and notification preferences."
-                >
-                  <Steps>
-                    <Step title="Edit a section">
-                      Settings are grouped into sections: <em>Business Profile</em>, <em>Weekly Report Recipients</em>, <em>Integrations</em> (GymMaster, QuickBooks), <em>Payment Methods</em>, <em>Product Categories</em>, and notifications. Change any field, then click <strong>Save Changes</strong> at the top-right — you&apos;ll see a confirmation message. Use <strong>Refresh</strong> to reload saved values.
-                    </Step>
-                    <Step title="Payment methods & categories">
-                      These appear as dropdowns on the front-desk sale screen, so keep them up to date. Add/remove them with the inline buttons in their sections.
-                    </Step>
-                    <Step>
-                      <Callout tone="warning" title="API keys">
-                        Integration credentials (GymMaster, QuickBooks, Gemini) are stored here. Only enter keys you intend to activate, and keep sync toggles off until credentials are verified.
-                      </Callout>
-                    </Step>
-                  </Steps>
-                </DocBlock>
+                {viewMode !== "inventory" && (
+                  <DocBlock
+                    id="settings"
+                    title="Settings"
+                    path={["Avatar menu", "Settings"]}
+                    what="Business profile, integrations, payment methods, product categories, and notification preferences."
+                  >
+                    <Steps>
+                      <Step title="Edit a section">
+                        Settings are grouped into sections: <em>Business Profile</em>, <em>Weekly Report Recipients</em>, <em>Integrations</em> (GymMaster, QuickBooks), <em>Payment Methods</em>, <em>Product Categories</em>, and notifications. Change any field, then click <strong>Save Changes</strong> at the top-right — you&apos;ll see a confirmation message. Use <strong>Refresh</strong> to reload saved values.
+                      </Step>
+                      <Step title="Payment methods & categories">
+                        These appear as dropdowns on the front-desk sale screen, so keep them up to date. Add/remove them with the inline buttons in their sections.
+                      </Step>
+                      <Step>
+                        <Callout tone="warning" title="API keys">
+                          Integration credentials (GymMaster, QuickBooks, Gemini) are stored here. Only enter keys you intend to activate, and keep sync toggles off until credentials are verified.
+                        </Callout>
+                      </Step>
+                    </Steps>
+                  </DocBlock>
+                )}
 
                 {/* ── GymMaster ── */}
-                <DocBlock
-                  id="gymmaster"
-                  title="GymMaster Reconciliation"
-                  path={["Sidebar", "REPORTS", "GymMaster Reconciliation"]}
-                  what="Compare sales recorded in Burn Box against GymMaster to catch discrepancies. Requires GymMaster sync to be enabled in Settings."
-                >
-                  <Steps>
-                    <Step title="Run a comparison">
-                      Pick a <strong>date range</strong> (calendar button, top-right), then click <strong>Sync with GymMaster</strong>. If sync is disabled in Settings the button is greyed out — enable it under Settings → Integrations first.
-                    </Step>
-                    <Step title="Read the results">
-                      Summary cards show total sales from the app vs GymMaster and the number of discrepancies. Expand rows or click <strong>view details</strong> to see item-level differences, and use <strong>Add to App</strong> to pull a missing GymMaster sale into Burn Box.
-                    </Step>
-                    <Step title="Export">
-                      Click <strong>Export CSV</strong> to download the reconciliation data for review.
-                    </Step>
-                  </Steps>
-                </DocBlock>
+                {viewMode !== "inventory" && (
+                  <DocBlock
+                    id="gymmaster"
+                    title="GymMaster Reconciliation"
+                    path={["Sidebar", "REPORTS", "GymMaster Reconciliation"]}
+                    what="Compare sales recorded in Burn Box against GymMaster to catch discrepancies. Requires GymMaster sync to be enabled in Settings."
+                  >
+                    <Steps>
+                      <Step title="Run a comparison">
+                        Pick a <strong>date range</strong> (calendar button, top-right), then click <strong>Sync with GymMaster</strong>. If sync is disabled in Settings the button is greyed out — enable it under Settings → Integrations first.
+                      </Step>
+                      <Step title="Read the results">
+                        Summary cards show total sales from the app vs GymMaster and the number of discrepancies. Expand rows or click <strong>view details</strong> to see item-level differences, and use <strong>Add to App</strong> to pull a missing GymMaster sale into Burn Box.
+                      </Step>
+                      <Step title="Export">
+                        Click <strong>Export CSV</strong> to download the reconciliation data for review.
+                      </Step>
+                    </Steps>
+                  </DocBlock>
+                )}
 
                 {/* ── Feedback ── */}
                 <DocBlock
