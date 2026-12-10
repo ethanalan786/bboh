@@ -55,7 +55,8 @@ export function NavUser({
         window.location.href = "/dashboard/admin"
         break
       case "front-desk":
-        router.push("/dashboard/front-desk-role")
+        // Use URL parameter for consistency and reliability
+        window.location.href = "/dashboard/front-desk-role?view=front-desk"
         break
       case "inventory":
         // Add view parameter and refresh
