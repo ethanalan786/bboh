@@ -7,6 +7,20 @@ interface EmailOptions {
   text?: string
 }
 
+// ── Burn Box brand palette ───────────────────────────────
+const BRAND = {
+  black: '#0A0A0A',
+  charcoal: '#1A1A1A',
+  green: '#5B8A32',
+  greenDark: '#4A7228',
+  cream: '#EFEDE6',
+  creamDark: '#E2DFD5',
+  white: '#FFFFFF',
+  textDark: '#1A1A1A',
+  textMuted: '#5F5F5A',
+  border: '#D9D6CC',
+}
+
 // Create transporter using environment variables
 const createTransporter = () => {
   return nodemailer.createTransport({
@@ -34,10 +48,8 @@ export async function sendEmail({ to, subject, html, text }: EmailOptions) {
       html,
       text: text || html.replace(/<[^>]*>/g, ''), // Strip HTML for text version
       headers: {
-        'X-Priority': '3',
         'X-Mailer': 'Burn Box Operations Hub',
         'List-Unsubscribe': `<mailto:${fromAddress}?subject=unsubscribe>`,
-        'Precedence': 'bulk',
       },
     })
 
@@ -49,281 +61,210 @@ export async function sendEmail({ to, subject, html, text }: EmailOptions) {
   }
 }
 
-export async function sendEmployeeInviteEmail(email: string, inviteLink: string, invitedByName?: string, role?: string, userName?: string) {
+export async function sendEmployeeInviteEmail(
+  email: string,
+  inviteLink: string,
+  invitedByName?: string,
+  role?: string,
+  userName?: string
+) {
   const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000'
+  // Place your white-on-black logo at /public/email-logo.png (approx. 480x120, transparent PNG)
+  const logoUrl = process.env.EMAIL_LOGO_URL || `${baseUrl}/email-logo.png`
 
-  const roleLabel = role ? role.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) : 'Employee'
+  const roleLabel = role
+    ? role.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())
+    : 'Employee'
   const greeting = userName ? `Hello ${userName},` : 'Hello,'
+  const year = new Date().getFullYear()
 
   const html = `
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="x-apple-disable-message-reformatting">
-      <title>You're Invited to Join Our Team</title>
-      <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        
-        body {
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-          line-height: 1.6;
-          color: #ffffff;
-          background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
-          margin: 0;
-          padding: 40px 20px;
-        }
-        
-        .email-wrapper {
-          max-width: 600px;
-          margin: 0 auto;
-        }
-        
-        .container {
-          background: #0a0a0a;
-          border: 1px solid #2a2a2a;
-          border-radius: 16px;
-          padding: 48px;
-          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
-        
-        .logo-section {
-          text-align: center;
-          margin-bottom: 32px;
-        }
-        
-        .logo-icon {
-          width: 64px;
-          height: 64px;
-          background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-          border-radius: 16px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          margin-bottom: 16px;
-        }
-        
-        .logo-icon svg {
-          width: 32px;
-          height: 32px;
-          color: white;
-        }
-        
-        .header {
-          text-align: center;
-          margin-bottom: 40px;
-        }
-        
-        .header h1 {
-          color: #ffffff;
-          margin: 0 0 12px 0;
-          font-size: 28px;
-          font-weight: 700;
-          letter-spacing: -0.5px;
-        }
-        
-        .header .subtitle {
-          color: #a1a1aa;
-          font-size: 16px;
-          margin: 0;
-        }
-        
-        .content {
-          margin-bottom: 32px;
-        }
-        
-        .content p {
-          color: #d4d4d8;
-          margin-bottom: 20px;
-          font-size: 16px;
-          line-height: 1.7;
-        }
-        
-        .role-card {
-          background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
-          border: 1px solid rgba(99, 102, 241, 0.3);
-          border-radius: 12px;
-          padding: 20px;
-          margin: 24px 0;
-          text-align: center;
-        }
-        
-        .role-label {
-          color: #a1a1aa;
-          font-size: 13px;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-          margin-bottom: 8px;
-        }
-        
-        .role-value {
-          color: #ffffff;
-          font-size: 20px;
-          font-weight: 600;
-        }
-        
-        .button-container {
-          text-align: center;
-          margin: 32px 0;
-        }
-        
-        .button {
-          display: inline-block;
-          background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-          color: white;
-          padding: 16px 32px;
-          text-decoration: none;
-          border-radius: 12px;
-          font-weight: 600;
-          font-size: 16px;
-          transition: all 0.2s ease;
-          box-shadow: 0 4px 14px 0 rgba(99, 102, 241, 0.39);
-        }
-        
-        .button:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px 0 rgba(99, 102, 241, 0.5);
-        }
-        
-        .link-section {
-          background: #1a1a1a;
-          border: 1px solid #2a2a2a;
-          border-radius: 8px;
-          padding: 16px;
-          margin: 24px 0;
-        }
-        
-        .link-label {
-          color: #a1a1aa;
-          font-size: 13px;
-          margin-bottom: 8px;
-        }
-        
-        .link-url {
-          color: #6366f1;
-          font-size: 13px;
-          word-break: break-all;
-          font-family: 'Monaco', 'Courier New', monospace;
-        }
-        
-        .info-box {
-          background: rgba(251, 191, 36, 0.1);
-          border: 1px solid rgba(251, 191, 36, 0.3);
-          border-radius: 8px;
-          padding: 16px;
-          margin: 24px 0;
-        }
-        
-        .info-box p {
-          color: #fcd34d;
-          margin: 0;
-          font-size: 14px;
-        }
-        
-        .footer {
-          text-align: center;
-          color: #71717a;
-          font-size: 13px;
-          margin-top: 40px;
-          padding-top: 24px;
-          border-top: 1px solid #2a2a2a;
-        }
-        
-        .footer p {
-          margin: 8px 0;
-        }
-        
-        @media only screen and (max-width: 600px) {
-          .container {
-            padding: 32px 24px;
-          }
-          
-          .header h1 {
-            font-size: 24px;
-          }
-          
-          .button {
-            padding: 14px 28px;
-            font-size: 15px;
-          }
-        }
-      </style>
-    </head>
-    <body>
-      <div class="email-wrapper">
-        <div class="container">
-          <div class="logo-section">
-            <div class="logo-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
-          </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
+  <title>You're Invited to Burn Box Operations Hub</title>
+  <style>
+    body { margin:0; padding:0; background:${BRAND.cream}; }
+    a { text-decoration:none; }
+    @media only screen and (max-width:600px) {
+      .container { width:100% !important; }
+      .px { padding-left:24px !important; padding-right:24px !important; }
+      .h1 { font-size:24px !important; }
+      .btn a { display:block !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background:${BRAND.cream};font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+  <!-- Preheader (hidden) -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
+    You've been invited to join Burn Box Operations Hub as ${roleLabel}.
+  </div>
 
-          <div class="header">
-            <h1>You're Invited to Join Our Team</h1>
-            <p class="subtitle">Join us and make an impact</p>
-          </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BRAND.cream};">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
 
-          <div class="content">
-            <p>${greeting}</p>
+        <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:${BRAND.white};border-radius:14px;overflow:hidden;border:1px solid ${BRAND.border};">
 
-            <p>${invitedByName ? `<strong>${invitedByName}</strong> has invited you to join our team.` : 'We have invited you to join our team.'}</p>
+          <!-- Header / brand band -->
+          <tr>
+            <td align="center" style="background:${BRAND.black};padding:36px 24px 30px;">
+              <img src="${logoUrl}" width="240" alt="Burn Box Operations Hub" style="display:block;width:240px;max-width:100%;height:auto;border:0;">
+              <!--[if !mso]><!-->
+              <div style="display:none;font-size:0;line-height:0;">Burn Box</div>
+              <!--<![endif]-->
+            </td>
+          </tr>
 
-            <div class="role-card">
-              <div class="role-label">Your Role</div>
-              <div class="role-value">${roleLabel}</div>
-            </div>
+          <!-- Brand stripe (black / green split) -->
+          <tr>
+            <td style="padding:0;font-size:0;line-height:0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="50%" height="6" style="background:${BRAND.charcoal};font-size:0;line-height:0;">&nbsp;</td>
+                  <td width="50%" height="6" style="background:${BRAND.green};font-size:0;line-height:0;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-            <p>To get started, click the button below to set up your account:</p>
+          <!-- Heading -->
+          <tr>
+            <td class="px" align="center" style="padding:40px 48px 8px;">
+              <h1 class="h1" style="margin:0;font-size:28px;line-height:1.25;font-weight:700;color:${BRAND.textDark};letter-spacing:-0.4px;">
+                You're Invited to Join <span style="color:${BRAND.green};">the Team</span>
+              </h1>
+              <p style="margin:10px 0 0;font-size:15px;color:${BRAND.textMuted};">
+                Your access to Burn Box Operations Hub is ready.
+              </p>
+            </td>
+          </tr>
 
-            <div class="button-container">
-              <a href="${inviteLink}" class="button">Set Up Your Account</a>
-            </div>
+          <!-- Body -->
+          <tr>
+            <td class="px" style="padding:28px 48px 0;">
+              <p style="margin:0 0 16px;font-size:16px;line-height:1.7;color:${BRAND.textDark};">${greeting}</p>
+              <p style="margin:0 0 8px;font-size:16px;line-height:1.7;color:${BRAND.textDark};">
+                ${invitedByName ? `<strong>${invitedByName}</strong> has invited you to join Burn Box Operations Hub.` : 'You have been invited to join Burn Box Operations Hub.'}
+              </p>
+            </td>
+          </tr>
 
-            <div class="link-section">
-              <div class="link-label">Or copy and paste this link:</div>
-              <div class="link-url">${inviteLink}</div>
-            </div>
+          <!-- Role card -->
+          <tr>
+            <td class="px" style="padding:20px 48px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BRAND.cream};border-radius:10px;border-left:4px solid ${BRAND.green};">
+                <tr>
+                  <td style="padding:18px 22px;">
+                    <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:${BRAND.textMuted};font-weight:600;">Your Role</div>
+                    <div style="font-size:20px;font-weight:700;color:${BRAND.textDark};margin-top:4px;">${roleLabel}</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-            <div class="info-box">
-              <p>⚠️ <strong>Important:</strong> This invite link will expire in 5 days. Please set up your account before then.</p>
-            </div>
+          <!-- CTA -->
+          <tr>
+            <td class="px" style="padding:28px 48px 0;">
+              <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:${BRAND.textDark};">
+                Click the button below to set up your account:
+              </p>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" class="btn">
+                <tr>
+                  <td align="center" bgcolor="${BRAND.green}" style="border-radius:10px;background:${BRAND.green};">
+                    <a href="${inviteLink}" target="_blank" style="display:inline-block;padding:16px 36px;font-size:16px;font-weight:700;color:${BRAND.white};border-radius:10px;background:${BRAND.green};">
+                      Set Up Your Account &rarr;
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-            <p style="color: #71717a; font-size: 14px;">If you didn't expect this invitation, you can safely ignore this email.</p>
-          </div>
+          <!-- Fallback link -->
+          <tr>
+            <td class="px" style="padding:28px 48px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BRAND.black};border-radius:8px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <div style="font-size:12px;color:#A3A39C;margin-bottom:6px;">Or copy and paste this link into your browser:</div>
+                    <div style="font-size:13px;color:#8DBF5E;word-break:break-all;font-family:Menlo,Monaco,'Courier New',monospace;">${inviteLink}</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-          <div class="footer">
-            <p>This is an automated message. Please do not reply.</p>
-            <p style="color: #52525b;">© ${new Date().getFullYear()} Burn Box Operations Hub</p>
-          </div>
-        </div>
-      </div>
-    </body>
-    </html>
+          <!-- Expiry notice -->
+          <tr>
+            <td class="px" style="padding:20px 48px 0;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F7EF;border:1px solid #CFE0BF;border-radius:8px;">
+                <tr>
+                  <td style="padding:14px 18px;font-size:14px;line-height:1.6;color:${BRAND.greenDark};">
+                    <strong>Heads up:</strong> this invite link expires in <strong>5 days</strong>. Please set up your account before then.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td class="px" style="padding:24px 48px 40px;">
+              <p style="margin:0;font-size:14px;line-height:1.6;color:${BRAND.textMuted};">
+                If you didn't expect this invitation, you can safely ignore this email.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="background:${BRAND.black};padding:24px;">
+              <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:${BRAND.white};">
+                Burn <span style="color:${BRAND.green};">Box</span>
+                <span style="font-weight:400;color:#A3A39C;"> Operations Hub</span>
+              </p>
+              <p style="margin:0 0 4px;font-size:12px;color:#8A8A84;">This is an automated message. Please do not reply.</p>
+              <p style="margin:0;font-size:12px;color:#6B6B66;">&copy; ${year} Burn Box Operations Hub</p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
   `
 
   const text = `
-    You're Invited to Join Our Team
+BURN BOX — OPERATIONS HUB
 
-    ${greeting}
+You're Invited to Join the Team
 
-    ${invitedByName ? `${invitedByName} has` : 'We have'} invited you to join our team as a ${roleLabel}.
+${greeting}
 
-    To get started, please visit this link to set up your account:
-    ${inviteLink}
+${invitedByName ? `${invitedByName} has` : 'You have been'} invited you to join Burn Box Operations Hub as ${roleLabel}.
 
-    Important: This invite link will expire in 5 days. Please set up your account before then.
+Set up your account here:
+${inviteLink}
 
-    If you didn't expect this invitation, you can safely ignore this email.
+Heads up: this invite link expires in 5 days.
 
-    This is an automated message. Please do not reply to this email.
-  `
+If you didn't expect this invitation, you can safely ignore this email.
+
+This is an automated message. Please do not reply.
+© ${year} Burn Box Operations Hub
+  `.trim()
 
   return sendEmail({
     to: email,
-    subject: "You're Invited to Join Our Team",
+    subject: "You're Invited to Join Burn Box Operations Hub",
     html,
     text,
   })
