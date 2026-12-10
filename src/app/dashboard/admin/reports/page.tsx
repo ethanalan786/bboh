@@ -41,8 +41,15 @@ import {
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+
+function ReportsLoadingFallback() {
+    return (
+        <div className="flex items-center justify-center min-h-screen">
+            <div className="text-white/50">Loading...</div>
+        </div>
+    );
+}
 
 type Trend = "up" | "down";
 
@@ -174,8 +181,14 @@ function ReportCard({ number, icon, title, description, access, route, theme = "
 export default function SalesProfitabilityReportsPage() {
     const { data: session, status } = useSession();
     const router = useRouter();
-    const searchParams = useSearchParams();
-    const context = searchParams.get("context") || ""; // "burn-box", "box-apparel", or ""
+    const [context, setContext] = useState<string>(""); // "burn-box", "box-apparel", or ""
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const urlParams = new URLSearchParams(window.location.search);
+            setContext(urlParams.get("context") || "");
+        }
+    }, []);
 
     const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({
         from: new Date(2026, 8, 1),
@@ -665,10 +678,11 @@ export default function SalesProfitabilityReportsPage() {
         ];
 
     return (
-        <div className="font-archivo">
-            <SidebarProvider>
-                <AppSidebar />
-                <SidebarInset>
+        <Suspense fallback={<ReportsLoadingFallback />}>
+            <div className="font-archivo">
+                <SidebarProvider>
+                    <AppSidebar />
+                    <SidebarInset>
                     <header className="flex h-14 shrink-0 items-center gap-2 border-b">
                         <div className="flex items-center gap-2 px-4">
                             <SidebarTrigger className="-ml-1" />
@@ -708,7 +722,7 @@ export default function SalesProfitabilityReportsPage() {
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => router.push("/dashboard/admin/reports")}
+                                        onClick={() => window.location.href = "/dashboard/admin/reports"}
                                         className="gap-2"
                                     >
                                         <X size={16} />
@@ -896,5 +910,6 @@ export default function SalesProfitabilityReportsPage() {
                 </SidebarInset>
             </SidebarProvider>
         </div>
+    </Suspense>
     );
 }

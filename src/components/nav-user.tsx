@@ -168,21 +168,21 @@ export function NavUser({
                   </DropdownMenuLabel>
                   <DropdownMenuItem
                     onClick={() => handleViewSwitch("admin")}
-                    className={viewMode === "admin" ? "bg-neutral-100 dark:bg-neutral-800" : ""}
+                    className={viewMode === "admin" ? "bg-neutral-100/10" : ""}
                   >
                     <HugeiconsIcon icon={CheckmarkBadgeIcon} strokeWidth={2} />
                     Admin View
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => handleViewSwitch("front-desk")}
-                    className={viewMode === "front-desk" ? "bg-neutral-100 dark:bg-neutral-800" : ""}
+                    className={viewMode === "front-desk" ? "bg-neutral-100/10" : ""}
                   >
                     <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} />
                     Front Desk View
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => handleViewSwitch("inventory")}
-                    className={viewMode === "inventory" ? "bg-neutral-100 dark:bg-neutral-800" : ""}
+                    className={viewMode === "inventory" ? "bg-neutral-100/10" : ""}
                   >
                     <HugeiconsIcon icon={NotificationIcon} strokeWidth={2} />
                     Inventory View

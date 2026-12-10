@@ -91,7 +91,7 @@ export default function fdrSidebar() {
                             key={label}
                             className={cn(
                                 "w-full flex items-center gap-3 px-3 py-4 rounded-lg text-sm transition-colors text-left cursor-not-allowed opacity-50",
-                                "text-neutral-400 dark:text-neutral-600"
+                                "text-neutral-400/60"
                             )}
                             title="Feature temporarily disabled"
                         >

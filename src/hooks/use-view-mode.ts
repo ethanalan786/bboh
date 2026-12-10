@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import * as React from 'react'
 import { useSession } from 'next-auth/react'
-import { useSearchParams } from 'next/navigation'
 
 type ViewMode = "admin" | "front-desk" | "inventory"
 
@@ -24,11 +23,14 @@ export function useResetViewMode() {
  */
 export function useViewMode() {
   const [viewMode, setViewMode] = React.useState<ViewMode>("admin")
-  const searchParams = useSearchParams()
 
   useEffect(() => {
+    // Only run on client side
+    if (typeof window === 'undefined') return
+
     // Check URL parameter first
-    const viewParam = searchParams.get('view') as ViewMode | null
+    const urlParams = new URLSearchParams(window.location.search)
+    const viewParam = urlParams.get('view') as ViewMode | null
     if (viewParam && ['admin', 'front-desk', 'inventory'].includes(viewParam)) {
       setViewMode(viewParam)
       localStorage.setItem('admin-view-mode', viewParam)
@@ -39,7 +41,7 @@ export function useViewMode() {
         setViewMode(savedView)
       }
     }
-  }, [searchParams])
+  }, [])
 
   const setView = (newView: ViewMode) => {
     setViewMode(newView)

@@ -17,18 +17,18 @@ export function FeatureDisabled() {
   }, [router]);
 
   return (
-    <div className="flex h-screen items-center justify-center bg-white text-neutral-900 dark:bg-black dark:text-neutral-100">
+    <div className="flex h-screen items-center justify-center bg-background text-foreground">
       <div className="text-center max-w-md px-6">
-        <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950/30 flex items-center justify-center mx-auto mb-4">
-          <AlertCircle className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+        <div className="w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-4">
+          <AlertCircle className="w-8 h-8 text-amber-500" />
         </div>
-        <h1 className="text-2xl font-semibold mb-2 text-neutral-900 dark:text-neutral-100">
+        <h1 className="text-2xl font-semibold mb-2">
           Feature Temporarily Disabled
         </h1>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-6">
+        <p className="text-sm text-muted-foreground mb-6">
           This section is currently unavailable. For now, please use the Clock In/Out feature from the main dashboard.
         </p>
-        <p className="text-xs text-neutral-400 dark:text-neutral-500">
+        <p className="text-xs text-muted-foreground/70">
           Redirecting to main dashboard...
         </p>
       </div>
