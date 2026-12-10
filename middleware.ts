@@ -33,8 +33,12 @@ export async function middleware(req: NextRequest) {
     }
 
     // Prevent admin users from accessing front-desk or employee pages
+    // Exception: allow admins to view front-desk page with view=front-desk parameter
     if (isFrontDeskPage && userRole === 'ADMIN') {
-      return NextResponse.redirect(new URL('/dashboard/admin', req.url))
+      const viewParam = req.nextUrl.searchParams.get('view')
+      if (viewParam !== 'front-desk') {
+        return NextResponse.redirect(new URL('/dashboard/admin', req.url))
+      }
     }
 
     // Prevent admin users from accessing employee pages
