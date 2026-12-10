@@ -478,7 +478,14 @@ export default function SalesProfitabilityReportsPage() {
     };
 
     // Filter reports based on context
-    const filterReportsByContext = (reports: Array<{ access: [AccessTag, string] }>) => {
+    const filterReportsByContext = (reports: Array<{
+        number: string;
+        icon: React.ReactNode;
+        title: string;
+        description: string;
+        access: [AccessTag, string];
+        route: string;
+    }>) => {
         if (!context) return reports; // Show all if no context
 
         const contextTag = context === "burn-box" ? "Burn Box" : "Box Apparel";
