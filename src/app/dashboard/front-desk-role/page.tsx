@@ -25,8 +25,9 @@ function FrontDeskRoleContent() {
       const viewParam = searchParams.get('view')
       const savedViewMode = localStorage.getItem("admin-view-mode")
 
-      // If coming from view switcher with URL param, set the view mode
+      // If coming from view switcher with URL param, set the view mode immediately
       if (viewParam === 'front-desk') {
+        localStorage.setItem("admin-view-mode", "front-desk")
         setView('front-desk')
       } else if (savedViewMode !== "front-desk") {
         router.push("/dashboard/admin");
