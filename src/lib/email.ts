@@ -137,11 +137,8 @@ export async function sendEmployeeInviteEmail(
           <tr>
             <td class="px" align="center" style="padding:32px 48px 8px;">
               <h1 class="h1" style="margin:0;font-size:28px;line-height:1.25;font-weight:700;color:${BRAND.textDark};letter-spacing:-0.4px;">
-                You're Invited to Join <span style="color:${BRAND.green};">the Team</span>
+                Welcome to <span style="color:${BRAND.green};">Burn Box</span>!
               </h1>
-              <p style="margin:10px 0 0;font-size:15px;color:${BRAND.textMuted};">
-                Your access to Burn Box Operations Hub is ready.
-              </p>
             </td>
           </tr>
 
@@ -150,22 +147,8 @@ export async function sendEmployeeInviteEmail(
             <td class="px" style="padding:28px 48px 0;">
               <p style="margin:0 0 16px;font-size:16px;line-height:1.7;color:${BRAND.textDark};">${greeting}</p>
               <p style="margin:0 0 8px;font-size:16px;line-height:1.7;color:${BRAND.textDark};">
-                ${invitedByName ? `<strong>${invitedByName}</strong> has invited you to join Burn Box Operations Hub.` : 'You have been invited to join Burn Box Operations Hub.'}
+                Burn Box has invited you to join our Operations Hub.
               </p>
-            </td>
-          </tr>
-
-          <!-- Role card -->
-          <tr>
-            <td class="px" style="padding:20px 48px 0;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BRAND.cream};border-radius:10px;border-left:4px solid ${BRAND.green};">
-                <tr>
-                  <td style="padding:18px 22px;">
-                    <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:${BRAND.textMuted};font-weight:600;">Your Role</div>
-                    <div style="font-size:20px;font-weight:700;color:${BRAND.textDark};margin-top:4px;">${roleLabel}</div>
-                  </td>
-                </tr>
-              </table>
             </td>
           </tr>
 
@@ -173,13 +156,13 @@ export async function sendEmployeeInviteEmail(
           <tr>
             <td class="px" style="padding:28px 48px 0;">
               <p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:${BRAND.textDark};">
-                Click the button below to set up your account:
+                Click the button below to get started:
               </p>
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" class="btn">
                 <tr>
                   <td align="center" bgcolor="${BRAND.green}" style="border-radius:10px;background:${BRAND.green};">
                     <a href="${inviteLink}" target="_blank" style="display:inline-block;padding:16px 36px;font-size:16px;font-weight:700;color:${BRAND.white};border-radius:10px;background:${BRAND.green};">
-                      Set Up Your Account &rarr;
+                      Create Your Account &rarr;
                     </a>
                   </td>
                 </tr>
@@ -207,7 +190,7 @@ export async function sendEmployeeInviteEmail(
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BRAND.greenTint};border:1px solid ${BRAND.greenBorder};border-radius:8px;">
                 <tr>
                   <td style="padding:14px 18px;font-size:14px;line-height:1.6;color:${BRAND.greenDark};">
-                    <strong>Heads up:</strong> this invite link expires in <strong>5 days</strong>. Please set up your account before then.
+                    This invitation link expires in <strong>5 days</strong>. Please complete your account setup before then.
                   </td>
                 </tr>
               </table>
@@ -217,7 +200,7 @@ export async function sendEmployeeInviteEmail(
           <tr>
             <td class="px" style="padding:24px 48px 36px;">
               <p style="margin:0;font-size:14px;line-height:1.6;color:${BRAND.textMuted};">
-                If you didn't expect this invitation, you can safely ignore this email.
+                If you weren't expecting this invitation, you can safely ignore this email.
               </p>
             </td>
           </tr>
@@ -241,18 +224,18 @@ export async function sendEmployeeInviteEmail(
   const text = `
 BURN BOX — OPERATIONS HUB
 
-You're Invited to Join the Team
+Welcome to Burn Box!
 
 ${greeting}
 
-${invitedByName ? `${invitedByName} has invited you` : 'You have been invited'} to join Burn Box Operations Hub as ${roleLabel}.
+Burn Box has invited you to join our Operations Hub.
 
-Set up your account here:
+Create your account here:
 ${inviteLink}
 
-Heads up: this invite link expires in 5 days.
+This invitation link expires in 5 days. Please complete your account setup before then.
 
-If you didn't expect this invitation, you can safely ignore this email.
+If you weren't expecting this invitation, you can safely ignore this email.
 
 This is an automated message. Please do not reply.
 © ${year} Burn Box Operations Hub
@@ -260,7 +243,7 @@ This is an automated message. Please do not reply.
 
   return sendEmail({
     to: email,
-    subject: "You're Invited to Join Burn Box Operations Hub",
+    subject: "Create Your Burn Box Account",
     html,
     text,
   })
