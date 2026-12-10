@@ -122,7 +122,7 @@ export async function sendEmployeeInviteEmail(
           <!-- Logo -->
           <tr>
             <td align="center" style="padding:32px 24px 0;">
-              <img src="${process.env.NEXT_PUBLIC_APP_URL || ''}/hlogo-light.svg" alt="Burn Box Logo" width="80" height="80" style="display:block;width:80px;height:80px;" />
+              <img src="${process.env.NEXT_PUBLIC_APP_URL || ''}/hlogo-light.svg" alt="Burn Box Logo" width="250" height="80" style="display:block;width:250px;height:80px;" />
             </td>
           </tr>
 
