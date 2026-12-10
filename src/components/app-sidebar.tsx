@@ -188,6 +188,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       return ["Burn Box", "Box Apparel", "Purchases"].includes(item.title)
     }
 
+    // Admin view mode: always show all nav items regardless of page context
+    if (viewMode === "admin") {
+      return true
+    }
+
     // Context-aware filtering: Only show relevant section based on current page
     if (isMainAdminPage) {
       // Main admin page: show all
@@ -220,6 +225,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     if (viewMode === "inventory") {
       // Show only Reports in inventory view, hide GymMaster
       return project.name === "Reports"
+    }
+
+    // Admin view mode: always show all projects regardless of page context
+    if (viewMode === "admin") {
+      return true
     }
 
     // Context-aware filtering
