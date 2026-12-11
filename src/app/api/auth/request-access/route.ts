@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     })
 
     // Email to admin
-    const adminEmail = process.env.ADMIN_EMAIL || 'whitney@burnboxbelize.com'
+    const adminEmail = process.env.ADMIN_EMAIL || 'notifications@burnboxbelize.com'
 
     const mailOptions = {
       from: process.env.SMTP_FROM || 'noreply@burnbox.com',

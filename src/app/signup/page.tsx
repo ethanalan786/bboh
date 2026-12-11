@@ -121,8 +121,8 @@ export default function Page() {
       return
     }
 
-    if (!reason || reason.trim().length < 10) {
-      setReasonError('Please provide a reason for requesting access (min 10 characters)')
+    if (!reason || reason.trim().length === 0) {
+      setReasonError('Please provide a reason for requesting access')
       return
     }
 

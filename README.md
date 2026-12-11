@@ -178,8 +178,8 @@ SMTP_USER="your-email@gmail.com"
 SMTP_PASSWORD="your-app-password"
 SMTP_FROM="your-email@gmail.com"
 
-# Admin email for signup requests (default: whitney@burnboxbelize.com)
-ADMIN_EMAIL="whitney@burnboxbelize.com"
+# Admin email for signup requests (default: notifications@burnboxbelize.com)
+ADMIN_EMAIL="notifications@burnboxbelize.com"
 ```
 
 **Note for Gmail users:** If using Gmail for SMTP, you'll need to:
@@ -342,7 +342,7 @@ SMTP_PASSWORD="your-smtp-password"
 SMTP_FROM="your-from-email"
 
 # Admin email for signup requests
-ADMIN_EMAIL="whitney@burnboxbelize.com"
+ADMIN_EMAIL="notifications@burnboxbelize.com"
 ```
 
 ### GymMaster Integration

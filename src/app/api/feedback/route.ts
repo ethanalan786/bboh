@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
 
       const mailOptions = {
         from: process.env.EMAIL_USER,
-        to: 'aimahusnain@gmail.com',
+        to: process.env.ADMIN_EMAIL || 'notifications@burnboxbelize.com',
         subject: `New Feedback: ${feedback.subject}`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
