@@ -4,7 +4,7 @@ import nodemailer from 'nodemailer'
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { name, email, role, reason, phone } = body
+    const { name, email, role, reason } = body
 
     // Validate required fields
     if (!name || !email || !role || !reason) {
@@ -67,7 +67,6 @@ export async function POST(request: NextRequest) {
           <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <p><strong>Name:</strong> ${name}</p>
             <p><strong>Email:</strong> ${email}</p>
-            ${phone ? `<p><strong>Phone:</strong> ${phone}</p>` : ''}
             <p><strong>Requested Role:</strong> ${roleNames[role]}</p>
             <p><strong>Reason:</strong></p>
             <p style="white-space: pre-wrap; margin-top: 10px;">${reason}</p>
