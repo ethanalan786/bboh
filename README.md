@@ -180,6 +180,9 @@ SMTP_FROM="your-email@gmail.com"
 
 # Admin email for signup requests (default: notifications@burnboxbelize.com)
 ADMIN_EMAIL="notifications@burnboxbelize.com"
+
+# Mobile API Key for securing mobile app endpoints
+MOBILE_API_KEY="your-mobile-api-key-change-this-in-production"
 ```
 
 **Note for Gmail users:** If using Gmail for SMTP, you'll need to:
@@ -343,7 +346,31 @@ SMTP_FROM="your-from-email"
 
 # Admin email for signup requests
 ADMIN_EMAIL="notifications@burnboxbelize.com"
+
+# Mobile API Key for securing mobile app endpoints
+MOBILE_API_KEY="your-mobile-api-key-change-this-in-production"
 ```
+
+### Mobile API
+
+The mobile app endpoints (`/api/mobile/*`) are secured with an API key. To access these endpoints, include the API key in the request headers:
+
+```bash
+curl -X POST https://your-domain.com/api/mobile/signin \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-mobile-api-key" \
+  -d '{"email": "user@example.com", "password": "password"}'
+```
+
+**Available Mobile Endpoints:**
+- `POST /api/mobile/signin` - User sign in
+- `POST /api/mobile/signup` - User registration
+- `POST /api/mobile/google` - Google OAuth sign in
+- `GET /api/mobile/me` - Get current user info (requires JWT token)
+- `POST /api/mobile/forgot-password` - Request password reset
+- `POST /api/mobile/reset-password` - Reset password
+
+The API key should be stored securely in your mobile app's configuration and transmitted over HTTPS.
 
 ### GymMaster Integration
 

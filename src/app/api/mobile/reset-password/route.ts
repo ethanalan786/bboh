@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
+import { validateMobileApiKey } from '@/lib/mobile-auth';
 
 export async function POST(req: NextRequest) {
+  // Validate API key first
+  const authError = validateMobileApiKey(req);
+  if (authError) return authError;
+
   try {
     const body = await req.json();
     const { userId, newPassword } = body;

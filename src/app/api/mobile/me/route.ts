@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import jwt from 'jsonwebtoken';
 import { prisma } from '@/lib/prisma';
+import { validateMobileApiKey } from '@/lib/mobile-auth';
 
 // Middleware to verify JWT token
 function verifyToken(req: NextRequest) {
   const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-this-in-production';
-  
+
   const authHeader = req.headers.get('authorization');
   if (!authHeader) {
     return null;
   }
 
   const token = authHeader.replace('Bearer ', '');
-  
+
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as { userId: string };
     return decoded.userId;
@@ -22,6 +23,10 @@ function verifyToken(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  // Validate API key first
+  const authError = validateMobileApiKey(req);
+  if (authError) return authError;
+
   try {
     const userId = verifyToken(req);
     if (!userId) {

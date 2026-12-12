@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { prisma } from '@/lib/prisma';
+import { validateMobileApiKey } from '@/lib/mobile-auth';
 
 // Generate JWT Token
 const generateToken = (userId: string) => {
@@ -10,6 +11,10 @@ const generateToken = (userId: string) => {
 };
 
 export async function POST(req: NextRequest) {
+  // Validate API key first
+  const authError = validateMobileApiKey(req);
+  if (authError) return authError;
+
   try {
     const body = await req.json();
     const { email, password } = body;

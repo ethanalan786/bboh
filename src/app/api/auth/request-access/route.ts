@@ -55,8 +55,9 @@ export async function POST(request: NextRequest) {
     const adminEmail = process.env.ADMIN_EMAIL || 'notifications@burnboxbelize.com'
 
     const mailOptions = {
-      from: process.env.SMTP_FROM || 'noreply@burnbox.com',
+      from: process.env.SMTP_USER,
       to: adminEmail,
+      sender: email,
       subject: `New Access Request: ${name} (${roleNames[role]})`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
