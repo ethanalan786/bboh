@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import bcrypt from 'bcryptjs';
-import { prisma } from '@/lib/prisma';
 import { validateMobileApiKey } from '@/lib/mobile-auth';
+import { prisma } from '@/lib/prisma';
+import bcrypt from 'bcryptjs';
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(req: NextRequest) {
   // Validate API key first
@@ -10,14 +10,22 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { userId, newPassword } = body;
+    const { email, newPassword } = body;
 
     const user = await prisma.user.findUnique({
-      where: { id: userId }
+      where: { email }
     });
 
     if (!user) {
-      return NextResponse.json({ message: 'User not found' }, { status: 404 });
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
+    // Validate password strength (basic validation)
+    if (newPassword.length < 6) {
+      return NextResponse.json(
+        { error: 'Password must be at least 6 characters long' },
+        { status: 400 }
+      );
     }
 
     // Hash new password
@@ -25,13 +33,13 @@ export async function POST(req: NextRequest) {
     const hashedPassword = await bcrypt.hash(newPassword, salt);
 
     await prisma.user.update({
-      where: { id: userId },
+      where: { email },
       data: { password: hashedPassword }
     });
 
-    return NextResponse.json({ message: 'Password reset successful' });
+    return NextResponse.json({ success: true, message: 'Password updated successfully' });
   } catch (error) {
     console.error('Reset password error:', error);
-    return NextResponse.json({ message: 'Server error' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to update password' }, { status: 500 });
   }
 }
