@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import bcrypt from "bcryptjs"
 
 // POST - Accept employee invite and set password
 export async function POST(request: Request) {
@@ -66,11 +67,15 @@ export async function POST(request: Request) {
       )
     }
 
-    // Create the user (password stored as plain text to match existing system)
+    // Hash the password before storing
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    // Create the user with hashed password
     const user = await prisma.user.create({
       data: {
         email,
-        password, // Store password as plain text (matches existing auth implementation)
+        password: hashedPassword,
         name: name || (invite as any).name || email.split('@')[0], // Use provided name, invite name, or default to email prefix
         role: (invite as any).role || 'FRONT_DESK', // Use role from invite (type assertion needed until Prisma regenerates)
         isActive: true

@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
@@ -26,13 +27,19 @@ async function main() {
 
   // Seed users
   console.log('Seeding users...')
-  
+
+  // Hash passwords before creating users
+  const salt = await bcrypt.genSalt(10)
+  const hashedPassword = await bcrypt.hash('password123', salt)
+  const hashedPassword123 = await bcrypt.hash('123', salt)
+  const hashedPassword123456 = await bcrypt.hash('123456', salt)
+
   const users = await prisma.user.createMany({
     data: [
       // Admin users
       {
         email: 'aimahusnain@gmail.com',
-        password: '123',
+        password: hashedPassword123,
         name: 'Muhammad Husnain',
         role: 'ADMIN',
         phone: '307-4241-757',
@@ -43,7 +50,7 @@ async function main() {
       },
       {
         email: 'admin2@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Admin User 2',
         role: 'ADMIN',
         phone: '555-0102',
@@ -54,7 +61,7 @@ async function main() {
       },
       {
         email: 'admin3@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Admin User 3',
         role: 'ADMIN',
         phone: '555-0103',
@@ -65,7 +72,7 @@ async function main() {
       },
       {
         email: 'admin4@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Admin User 4',
         role: 'ADMIN',
         phone: '555-0104',
@@ -76,7 +83,7 @@ async function main() {
       },
       {
         email: 'admin5@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Admin User 5',
         role: 'ADMIN',
         phone: '555-0105',
@@ -88,7 +95,7 @@ async function main() {
       // Front Desk users
       {
         email: 'aima@gmail.com',
-        password: '123456',
+        password: hashedPassword123456,
         name: 'Front Desk User 1',
         role: 'FRONT_DESK',
         phone: '555-0201',
@@ -99,7 +106,7 @@ async function main() {
       },
       {
         email: 'frontdesk2@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Front Desk User 2',
         role: 'FRONT_DESK',
         phone: '555-0202',
@@ -110,7 +117,7 @@ async function main() {
       },
       {
         email: 'frontdesk3@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Front Desk User 3',
         role: 'FRONT_DESK',
         phone: '555-0203',
@@ -121,7 +128,7 @@ async function main() {
       },
       {
         email: 'frontdesk4@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Front Desk User 4',
         role: 'FRONT_DESK',
         phone: '555-0204',
@@ -132,7 +139,7 @@ async function main() {
       },
       {
         email: 'frontdesk5@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Front Desk User 5',
         role: 'FRONT_DESK',
         phone: '555-0205',
@@ -144,7 +151,7 @@ async function main() {
       // Customer users
       {
         email: 'customer1@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Customer User 1',
         role: 'CUSTOMER',
         phone: '555-0301',
@@ -155,7 +162,7 @@ async function main() {
       },
       {
         email: 'customer2@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Customer User 2',
         role: 'CUSTOMER',
         phone: '555-0302',
@@ -166,7 +173,7 @@ async function main() {
       },
       {
         email: 'customer3@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Customer User 3',
         role: 'CUSTOMER',
         phone: '555-0303',
@@ -177,7 +184,7 @@ async function main() {
       },
       {
         email: 'customer4@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Customer User 4',
         role: 'CUSTOMER',
         phone: '555-0304',
@@ -188,7 +195,7 @@ async function main() {
       },
       {
         email: 'customer5@burnbox.com',
-        password: 'password123',
+        password: hashedPassword,
         name: 'Customer User 5',
         role: 'CUSTOMER',
         phone: '555-0305',
@@ -199,7 +206,7 @@ async function main() {
       }
     ]
   })
-  
+
   console.log(`Created ${users.count} users`)
 
   // Seed payment methods

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import bcrypt from 'bcryptjs'
 
 export async function GET(request: Request) {
   try {
@@ -62,13 +63,17 @@ export async function POST(request: Request) {
 
     // Create new customer with a default password (they can reset it later)
     const defaultPassword = Math.random().toString(36).slice(-8)
-    
+
+    // Hash the default password before storing
+    const salt = await bcrypt.genSalt(10)
+    const hashedPassword = await bcrypt.hash(defaultPassword, salt)
+
     const customer = await prisma.user.create({
       data: {
         name,
         email,
         phone: phone || null,
-        password: defaultPassword,
+        password: hashedPassword,
         role: 'CUSTOMER'
       },
       select: {

@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials"
 import GoogleProvider from "next-auth/providers/google"
 import { prisma } from "@/lib/prisma"
 import { JWT } from "next-auth/jwt"
+import bcrypt from "bcryptjs"
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -32,8 +33,12 @@ export const authOptions: NextAuthOptions = {
           return null
         }
 
-        // Check password (stored as plain text as requested)
-        if (user.password !== credentials.password) {
+        // Check password using bcrypt
+        const isPasswordValid = await bcrypt.compare(
+          credentials.password,
+          user.password || ''
+        )
+        if (!isPasswordValid) {
           return null
         }
 

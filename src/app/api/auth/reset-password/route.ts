@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import bcrypt from "bcryptjs";
 
 export async function POST(req: NextRequest) {
   try {
@@ -32,10 +33,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Update password
+    // Hash the new password before storing
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    // Update password with hashed value
     await prisma.user.update({
       where: { email },
-      data: { password: newPassword }
+      data: { password: hashedPassword }
     });
 
     return NextResponse.json(
