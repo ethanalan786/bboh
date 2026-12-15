@@ -6,17 +6,18 @@ import { prisma } from '@/lib/prisma'
 // GET /api/memberships/[id] - Get a single membership
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
-    
+    const { id } = await params
+
     if (!session || !['ADMIN', 'FRONT_DESK', 'INVENTORY'].includes(session.user.role as string)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const membership = await prisma.membership.findUnique({
-      where: { id: params.id },
+      where: { id },
       include: {
         members: {
           include: {
@@ -47,11 +48,12 @@ export async function GET(
 // PUT /api/memberships/[id] - Update a membership
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
-    
+    const { id } = await params
+
     if (!session || !['ADMIN', 'FRONT_DESK'].includes(session.user.role as string)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -60,7 +62,7 @@ export async function PUT(
     const { notes, isActive } = body
 
     const membership = await prisma.membership.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         ...(notes !== undefined && { notes }),
         ...(isActive !== undefined && { isActive })
@@ -77,18 +79,19 @@ export async function PUT(
 // DELETE /api/memberships/[id] - Delete a membership
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
-    
+    const { id } = await params
+
     if (!session || session.user.role !== 'ADMIN') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     // Check if membership has active members
     const memberCount = await prisma.member.count({
-      where: { membershipId: params.id, isActive: true }
+      where: { membershipId: id, isActive: true }
     })
 
     if (memberCount > 0) {
@@ -99,7 +102,7 @@ export async function DELETE(
     }
 
     await prisma.membership.delete({
-      where: { id: params.id }
+      where: { id }
     })
 
     return NextResponse.json({ success: true })

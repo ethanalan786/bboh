@@ -17,6 +17,7 @@ const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   variable: '--font-cormorant',
   weight: ['400', '500', '600', '700'],
+  adjustFontFallback: false,
 })
 const archivo = Archivo({
   subsets: ['latin'],

@@ -345,7 +345,7 @@ export default function MemberPortalPage() {
             <div className="flex justify-between items-center">
               <h2 className="text-lg font-semibold">Your Orders</h2>
               <Dialog open={isOrderDialogOpen} onOpenChange={setIsOrderDialogOpen}>
-                <DialogTrigger asChild>
+                <DialogTrigger>
                   <Button>
                     <Plus className="w-4 h-4 mr-2" />
                     Order Smoothie
@@ -360,7 +360,7 @@ export default function MemberPortalPage() {
                       <Label>Select Smoothie *</Label>
                       <Select value={selectedRecipe} onValueChange={setSelectedRecipe}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Choose a smoothie" />
+                          <SelectValue>Choose a smoothie</SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                           {recipes.map(recipe => (

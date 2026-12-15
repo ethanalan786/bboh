@@ -203,7 +203,7 @@ export default function MembershipsPage() {
             </div>
             <div className="flex gap-2">
               <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-                <DialogTrigger asChild>
+                <DialogTrigger>
                   <Button>
                     <Plus className="w-4 h-4 mr-2" />
                     Create Membership
@@ -216,7 +216,7 @@ export default function MembershipsPage() {
                   <div className="space-y-4">
                     <div>
                       <Label>Membership Type</Label>
-                      <Select value={selectedType} onValueChange={(v: MembershipType) => setSelectedType(v)}>
+                      <Select value={selectedType} onValueChange={(v) => setSelectedType(v as MembershipType)}>
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
@@ -289,7 +289,7 @@ export default function MembershipsPage() {
               </Dialog>
               
               <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
-                <DialogTrigger asChild>
+                <DialogTrigger>
                   <Button variant="outline">
                     <Mail className="w-4 h-4 mr-2" />
                     Send Invite
@@ -304,7 +304,7 @@ export default function MembershipsPage() {
                       <Label>Select Membership *</Label>
                       <Select value={selectedMembershipId} onValueChange={setSelectedMembershipId}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Choose a membership" />
+                          <SelectValue>Choose a membership</SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                           {memberships.map(m => (
