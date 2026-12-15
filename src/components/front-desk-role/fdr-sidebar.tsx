@@ -16,6 +16,7 @@ import {
     User,
     CircleHelp,
     Lock,
+    Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import FDRProfileDropdown from "@/components/front-desk-role/fdr-profile-dropdown";
@@ -40,6 +41,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
     { icon: Home, label: "Front Desk", href: "/dashboard/front-desk-role", disabled: false },
+    { icon: Users, label: "Memberships", href: "/dashboard/front-desk-role/memberships", disabled: false },
     { icon: ShoppingCart, label: "Record a Sale", href: "/dashboard/front-desk-role/record-sale", disabled: true },
     { icon: Package, label: "Stock Availability", href: "/dashboard/front-desk-role/stock", disabled: true },
     { icon: History, label: "Stock History", href: "/dashboard/front-desk-role/stock/history", disabled: true },

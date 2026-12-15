@@ -11,30 +11,32 @@ datasource db {
 }
 
 model User {
-  id              String           @id @default(auto()) @map("_id") @db.ObjectId
-  email           String           @unique
-  password        String?
-  name            String?
-  role            Role             @default(FRONT_DESK)
-  image           String?
-  phone           String?
-  address         String?
-  city            String?
-  state           String?
-  zipCode         String?
-  googleId        String?
-  isActive        Boolean          @default(true)
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  sales           Sale[]
-  customerSales   Sale[]           @relation("CustomerSales")
-  auditLogs       AuditLog[]
-  stockHistory    StockHistory[]
-  reportBookmarks ReportBookmark[]
-  feedback        Feedback[]
-  invitesSent     EmployeeInvite[] @relation("InvitedBy")
-  clockRecords    ClockRecord[]
-  scheduledShifts ScheduledShift[]
+  id                      String                 @id @default(auto()) @map("_id") @db.ObjectId
+  email                   String                 @unique
+  password                String?
+  name                    String?
+  role                    Role                   @default(FRONT_DESK)
+  image                   String?
+  phone                   String?
+  address                 String?
+  city                    String?
+  state                   String?
+  zipCode                 String?
+  googleId                String?
+  isActive                Boolean                @default(true)
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
+  sales                   Sale[]
+  customerSales           Sale[]                 @relation("CustomerSales")
+  auditLogs               AuditLog[]
+  stockHistory            StockHistory[]
+  reportBookmarks         ReportBookmark[]
+  feedback                Feedback[]
+  invitesSent             EmployeeInvite[]       @relation("InvitedBy")
+  membershipInvitesSent   MembershipInvite[]     @relation("MembershipInvitedBy")
+  clockRecords            ClockRecord[]
+  scheduledShifts         ScheduledShift[]
+  member                  Member?
 }
 
 enum Role {
@@ -508,6 +510,10 @@ model Settings {
   lowStockThreshold         Int      @default(10)
   salesReportsEnabled       Boolean  @default(true)
   inventoryAlertsEnabled    Boolean  @default(true)
+  // Membership notification settings
+  membershipNotificationsEnabled Boolean @default(true)
+  membershipEmailRecipients    String? // JSON array of admin/inventory emails
+  membershipToastEnabled        Boolean @default(true)
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt
 }
@@ -566,4 +572,114 @@ enum ReportStatus {
   PENDING
   SENT
   FAILED
+}
+
+// Membership Models
+model Membership {
+  id                    String              @id @default(auto()) @map("_id") @db.ObjectId
+  membershipType        MembershipType
+  membershipSubtype     MembershipSubtype
+  price                 Float
+  registrationFee       Float
+  groupSize             Int                 @default(1)
+  groupDiscount         Float               @default(0)
+  finalPrice            Float
+  durationDays          Int
+  isVIP                 Boolean             @default(false)
+  includesElectro       Boolean             @default(false)
+  includesTrainerWaiver Boolean             @default(false)
+  notes                 String?
+  isActive              Boolean             @default(true)
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  members               Member[]
+  invites               MembershipInvite[]
+}
+
+enum MembershipType {
+  DAY_PASS
+  WEEK_PASS
+  TWO_WEEKS_PASS
+  ONE_MONTH
+  THREE_MONTHS
+  ELECTRO
+  VIP
+}
+
+enum MembershipSubtype {
+  STANDARD
+  VIP_DAY
+  VIP_WEEK
+  VIP_MONTH
+}
+
+model Member {
+  id                String          @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String          @unique @db.ObjectId
+  user              User            @relation(fields: [userId], references: [id])
+  membershipId      String          @db.ObjectId
+  membership        Membership      @relation(fields: [membershipId], references: [id])
+  startDate         DateTime
+  endDate           DateTime
+  isActive          Boolean         @default(true)
+  emergencyContact  String?
+  emergencyPhone    String?
+  medicalConditions String?
+  trainerName       String?
+  notes             String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  checkIns          CheckIn[]
+  smoothieOrders    SmoothieOrder[]
+}
+
+model MembershipInvite {
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
+  email           String           @unique
+  token           String           @unique
+  membershipId    String           @db.ObjectId
+  membership      Membership       @relation(fields: [membershipId], references: [id])
+  invitedBy       String           @db.ObjectId
+  invitedByUser   User?            @relation("MembershipInvitedBy", fields: [invitedBy], references: [id])
+  name            String?
+  status          InviteStatus     @default(PENDING)
+  expiresAt       DateTime
+  acceptedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model CheckIn {
+  id              String      @id @default(auto()) @map("_id") @db.ObjectId
+  memberId        String      @db.ObjectId
+  member          Member      @relation(fields: [memberId], references: [id])
+  checkInTime     DateTime    @default(now())
+  checkOutTime    DateTime?
+  location        String      @default("main") // "main" or "fort_george"
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model SmoothieOrder {
+  id              String      @id @default(auto()) @map("_id") @db.ObjectId
+  memberId        String      @db.ObjectId
+  member          Member      @relation(fields: [memberId], references: [id])
+  recipeId        String      @db.ObjectId
+  recipeName      String
+  quantity        Int         @default(1)
+  price           Float
+  orderDate       DateTime    @default(now())
+  status          OrderStatus @default(PENDING)
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
 }

@@ -5,10 +5,19 @@ import { authOptions } from '@/lib/auth'
 
 export async function GET(request: Request) {
   try {
-    const session = await getServerSession(authOptions)
+    // Check for API key authentication (mobile) or session auth (web)
+    const apiKey = request.headers.get('x-api-key');
+    const mobileApiKey = process.env.MOBILE_API_KEY;
     
-    if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (apiKey && apiKey === mobileApiKey) {
+      // Mobile API key authentication - proceed
+    } else {
+      // Web session authentication
+      const session = await getServerSession(authOptions)
+      
+      if (!session?.user) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      }
     }
 
     const suppliers = await prisma.supplier.findMany({

@@ -23,6 +23,8 @@ export async function GET(request: Request) {
           weeklyReportEnabled: false,
           weeklyReportSchedule: '0 9 * * 1', // Monday 9 AM
           weeklyReportRecipients: '[]',
+          membershipNotificationsEnabled: true,
+          membershipToastEnabled: true,
         }
       })
     }

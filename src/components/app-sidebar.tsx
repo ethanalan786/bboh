@@ -21,7 +21,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { CropIcon, FileTextIcon, HelpCircleIcon, LayoutBottomIcon, MapsIcon, PieChartIcon, Settings01Icon, SparklesIcon, UserGroupIcon } from "@hugeicons/core-free-icons"
+import { CropIcon, FileTextIcon, HelpCircleIcon, LayoutBottomIcon, MapsIcon, PieChartIcon, Settings01Icon, SparklesIcon, UserGroupIcon, UsersIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { IconBrandCodesandbox, IconShirtFilled } from '@tabler/icons-react'
 import { useViewMode } from "@/hooks/use-view-mode"
@@ -130,6 +130,27 @@ const data = {
         },
       ],
     },
+    {
+      title: "Memberships",
+      url: "#",
+      icon: (
+        <HugeiconsIcon icon={UsersIcon} strokeWidth={2} />
+      ),
+      items: [
+        {
+          title: "All Memberships",
+          url: "/dashboard/admin/memberships",
+        },
+        {
+          title: "Gym Entry QR Code",
+          url: "/dashboard/admin/memberships/qr-code",
+        },
+        {
+          title: "Members",
+          url: "/dashboard/admin/members",
+        },
+      ],
+    },
   ],
   projects: [
     {
@@ -172,6 +193,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const isReportsPage = pathname?.includes("/reports/")
   const isPurchasesPage = pathname?.includes("/purchases/")
   const isAttendancePage = pathname?.includes("/attendance/")
+  const isMembershipsPage = pathname?.includes("/memberships") || pathname?.includes("/members")
   const isMainAdminPage = pathname === "/dashboard/admin"
 
   // Check for context parameter
@@ -210,6 +232,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     if (isAttendancePage) {
       return item.title === "Attendance"
     }
+    if (isMembershipsPage) {
+      return item.title === "Memberships"
+    }
     if (isReportsPage && !isBurnBoxContext && !isBoxApparelContext) {
       // Hide all nav sections in reports view when no context
       return false
@@ -247,6 +272,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
     if (isAttendancePage) {
       // On attendance page: show all projects
+      return true
+    }
+    if (isMembershipsPage) {
+      // On memberships page: show all projects
       return true
     }
 

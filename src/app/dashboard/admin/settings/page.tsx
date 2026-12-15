@@ -74,6 +74,9 @@ interface SettingsData {
   lowStockThreshold?: number
   salesReportsEnabled?: boolean
   inventoryAlertsEnabled?: boolean
+  membershipNotificationsEnabled?: boolean
+  membershipEmailRecipients?: string
+  membershipToastEnabled?: boolean
 }
 
 interface PaymentMethod {
@@ -898,6 +901,41 @@ liters = 1 × GALLON_TO_LITER = 3.785 L`}
                   description="Get notified when significant inventory changes occur."
                   checked={settings.inventoryAlertsEnabled || false}
                   onChange={v => set('inventoryAlertsEnabled', v)}
+                />
+              </div>
+            </section>
+
+            {/* ── Membership Notifications ── */}
+            <section className="space-y-1">
+              <SectionHeader
+                label="Membership Notifications"
+                description="Configure notifications for new membership sign-ups."
+              />
+              <div className="divide-y divide-white/[0.04]">
+                <ToggleRow
+                  label="Membership Email Notifications"
+                  description="Send email alerts to admins when new memberships are added."
+                  checked={settings.membershipNotificationsEnabled ?? true}
+                  onChange={v => set('membershipNotificationsEnabled', v)}
+                />
+                <FieldRow label="Additional Email Recipients">
+                  <Textarea
+                    value={settings.membershipEmailRecipients || ''}
+                    onChange={e => set('membershipEmailRecipients', e.target.value)}
+                    placeholder="admin@company.com, manager@company.com"
+                    rows={2}
+                    className={textareaCls + ' w-full'}
+                  />
+                  <p className="mt-2 flex items-start gap-1.5 text-xs text-white/30">
+                    <Info className="h-3.5 w-3.5 mt-0.5 shrink-0 text-white/20" />
+                    Separate multiple addresses with commas. Admins and inventory staff will always receive notifications.
+                  </p>
+                </FieldRow>
+                <ToggleRow
+                  label="Toast Notifications"
+                  description="Show in-app toast notifications for new memberships."
+                  checked={settings.membershipToastEnabled ?? true}
+                  onChange={v => set('membershipToastEnabled', v)}
                 />
               </div>
             </section>

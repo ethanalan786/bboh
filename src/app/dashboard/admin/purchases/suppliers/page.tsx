@@ -34,6 +34,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import {
   AlertTriangle,
   MoreHorizontal,
   Package,
@@ -57,6 +62,7 @@ import { useRouter } from 'next/navigation'
 import { CreateSupplierDialog } from "@/components/suppliers/create-supplier-dialog"
 import { EditSupplierDialog } from "@/components/suppliers/edit-supplier-dialog"
 import { DeleteConfirmationDialog } from "@/components/suppliers/delete-confirmation-dialog"
+import { SupplierProductsDialog } from "@/components/suppliers/supplier-products-dialog"
 
 type Status = "Active" | "Inactive"
 
@@ -165,6 +171,10 @@ export default function SuppliersPage() {
   const [deletingSupplier, setDeletingSupplier] = useState<{ id: string; name: string } | null>(null)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+  
+  // Products dialog state
+  const [viewingProductsSupplier, setViewingProductsSupplier] = useState<{ id: string; name: string } | null>(null)
+  const [isProductsDialogOpen, setIsProductsDialogOpen] = useState(false)
 
   const fetchSuppliers = async () => {
     try {
@@ -274,6 +284,14 @@ export default function SuppliersPage() {
     setIsEditDialogOpen(true)
   }
 
+  const handleViewProducts = (supplierId: string) => {
+    const supplier = suppliers.find(s => s.id === supplierId)
+    if (!supplier) return
+    
+    setViewingProductsSupplier({ id: supplier.id, name: supplier.name })
+    setIsProductsDialogOpen(true)
+  }
+
   const exportToCSV = () => {
     if (filteredSuppliers.length === 0) {
       return
@@ -381,13 +399,13 @@ export default function SuppliersPage() {
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                <DropdownMenu open={showFilters} onOpenChange={setShowFilters}>
-                  <DropdownMenuTrigger>
-                    <Button variant="outline" size="icon" className={hasActiveFilters ? "bg-accent" : ""}>
+                <Popover open={showFilters} onOpenChange={setShowFilters}>
+                  <PopoverTrigger>
+                    <Button variant="outline" size="icon" className={hasActiveFilters ? "bg-accent" : ""} title="Filters">
                       <Filter className="h-4 w-4" />
                     </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-72 p-4" align="end">
+                  </PopoverTrigger>
+                  <PopoverContent className="w-72 p-4" align="end">
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <h3 className="font-semibold text-sm">Filters</h3>
@@ -438,8 +456,8 @@ export default function SuppliersPage() {
                         </div>
                       </div>
                     </div>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                  </PopoverContent>
+                </Popover>
                 <Button 
                   variant="outline" 
                   size="icon" 
@@ -541,6 +559,14 @@ export default function SuppliersPage() {
                         <div className="p-3 bg-muted/50 rounded-lg">
                           <p className="text-xs text-muted-foreground mb-1">Products</p>
                           <p className="text-lg font-bold tabular-nums">{s.productCount || 0}</p>
+                          {s.productCount && s.productCount > 0 && (
+                            <button
+                              onClick={() => handleViewProducts(s.id)}
+                              className="text-xs text-primary hover:text-primary/80 underline underline-offset-4 decoration-primary/50 hover:decoration-primary mt-1 cursor-pointer transition-colors"
+                            >
+                              View linked products
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -615,6 +641,13 @@ export default function SuppliersPage() {
         supplierName={deletingSupplier?.name || ""}
         supplierId={deletingSupplier?.id || ""}
         onSupplierDeleted={fetchSuppliers}
+      />
+      
+      {/* Supplier Products Dialog */}
+      <SupplierProductsDialog
+        supplier={viewingProductsSupplier}
+        open={isProductsDialogOpen}
+        onOpenChange={setIsProductsDialogOpen}
       />
     </div>
   )
