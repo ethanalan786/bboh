@@ -51,7 +51,10 @@ export async function GET(
       staff: sale.userName,
       customer: sale.customerName,
       refunded: false,
-      ingredients: sale.ingredientsDeducted || [],
+      ingredients: (sale.ingredientsDeducted || []).map((ing: any) => ({
+        name: ing.ingredientName,
+        amount: `${ing.quantity} ${ing.unit}`
+      })),
     };
 
     console.log('Transformed sale:', JSON.stringify(transformedSale, null, 2));

@@ -1,4 +1,4 @@
-import { Archivo, Cormorant_Garamond, Geist, Instrument_Serif } from 'next/font/google'
+import { Archivo, Geist } from 'next/font/google'
 import localFont from 'next/font/local'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
@@ -8,17 +8,6 @@ import { SessionProvider } from '@/components/auth-provider'
 import { Toaster } from "@/components/ui/toast"
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
-const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
-  variable: '--font-instrument-serif',
-  weight: '400',
-})
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  variable: '--font-cormorant',
-  weight: ['400', '500', '600', '700'],
-  adjustFontFallback: false,
-})
 const archivo = Archivo({
   subsets: ['latin'],
   variable: '--font-archivo',
@@ -75,7 +64,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${instrumentSerif.variable} ${cormorant.variable} ${archivo.variable} ${saprona.variable}`}>
+    <html lang="en" className={`${geist.variable} ${archivo.variable} ${saprona.variable}`}>
       <body className="antialiased">
         <TooltipProvider>
         <SessionProvider>
