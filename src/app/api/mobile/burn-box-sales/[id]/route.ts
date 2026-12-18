@@ -12,7 +12,10 @@ export async function GET(
     const apiKey = request.headers.get('x-api-key');
     const mobileApiKey = process.env.MOBILE_API_KEY;
 
+    console.log('API Key check:', { hasKey: !!apiKey, envKey: !!mobileApiKey, keyMatch: apiKey === mobileApiKey });
+
     if (!apiKey || apiKey !== mobileApiKey) {
+      console.error('Unauthorized: API key missing or invalid');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -20,46 +23,47 @@ export async function GET(
 
     console.log('Fetching burn box sale with ID:', id);
 
-    // Fetch specific Burn Box sale by ID
-    const saleResult = await prisma.$runCommandRaw({
-      find: 'BurnBoxSale',
-      filter: { _id: { $oid: id } },
-      limit: 1
-    }) as any;
+    // Try using Prisma findFirst with ObjectId conversion
+    const sale = await prisma.burnBoxSale.findFirst({
+      where: { id }
+    });
 
-    console.log('Sale result:', JSON.stringify(saleResult, null, 2));
-
-    const sales = saleResult.cursor?.firstBatch || [];
-    const sale = sales[0];
+    console.log('Sale found:', !!sale);
 
     if (!sale) {
+      console.error('Sale not found with ID:', id);
       return NextResponse.json(
         { message: 'Sale not found' },
         { status: 404 }
       );
     }
 
+    console.log('Sale data:', JSON.stringify(sale, null, 2));
+
     // Transform sale data to match BurnBoxSaleDetail interface
     const transformedSale = {
-      id: sale._id?.$oid || sale._id,
+      id: sale.id,
       productName: sale.recipeName,
-      date: sale.saleDate?.$date ? new Date(sale.saleDate.$date).toISOString() : new Date().toISOString(),
-      qty: sale.quantity || 0,
-      unitPrice: sale.unitPrice || 0,
-      total: sale.totalPrice || 0,
-      cost: sale.ingredientCost || 0,
-      orderId: sale.orderId || null,
-      staff: sale.userName || null,
-      customer: sale.customerName || null,
+      date: sale.saleDate.toISOString(),
+      qty: sale.quantity,
+      unitPrice: sale.unitPrice,
+      total: sale.totalPrice,
+      cost: sale.ingredientCost,
+      orderId: sale.orderId,
+      staff: sale.userName,
+      customer: sale.customerName,
       refunded: false,
       ingredients: sale.ingredientsDeducted || [],
     };
 
+    console.log('Transformed sale:', JSON.stringify(transformedSale, null, 2));
+
     return NextResponse.json(transformedSale);
   } catch (error) {
     console.error('Mobile burn box sale detail error:', error);
+    console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
     return NextResponse.json(
-      { message: 'Server error fetching burn box sale detail' },
+      { message: 'Server error fetching burn box sale detail', error: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
     );
   }

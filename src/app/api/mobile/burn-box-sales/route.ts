@@ -9,7 +9,10 @@ export async function GET(request: NextRequest) {
     const apiKey = request.headers.get('x-api-key');
     const mobileApiKey = process.env.MOBILE_API_KEY;
 
+    console.log('Burn box sales API Key check:', { hasKey: !!apiKey, envKey: !!mobileApiKey, keyMatch: apiKey === mobileApiKey });
+
     if (!apiKey || apiKey !== mobileApiKey) {
+      console.error('Unauthorized: API key missing or invalid');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -18,36 +21,36 @@ export async function GET(request: NextRequest) {
     const daysParam = searchParams.get('days');
     const days = daysParam ? parseInt(daysParam, 10) : 30;
 
+    console.log('Fetching burn box sales for days:', days);
+
     // Calculate date filter
     const filterDate = new Date();
     filterDate.setDate(filterDate.getDate() - days);
 
-    // Fetch Burn Box sales
-    const salesResults = await prisma.$runCommandRaw({
-      find: 'BurnBoxSale',
-      filter: {
-        saleDate: { $gte: { $date: filterDate.toISOString() } }
+    // Fetch Burn Box sales using Prisma
+    const sales = await prisma.burnBoxSale.findMany({
+      where: {
+        saleDate: {
+          gte: filterDate
+        }
       },
-      sort: { saleDate: -1 },
-      limit: 100
-    }) as any;
+      orderBy: {
+        saleDate: 'desc'
+      },
+      take: 100
+    });
 
-    const sales = salesResults.cursor?.firstBatch || [];
+    console.log('Found', sales.length, 'burn box sales');
 
     // Transform sales data
-    const transformedSales = sales.map((sale: any) => {
-      const id = sale._id?.$oid || sale._id;
-      const totalPrice = sale.totalPrice || 0;
-      const profit = sale.profit || 0;
-      const quantity = sale.quantity || 0;
-
+    const transformedSales = sales.map((sale) => {
       return {
-        id,
+        id: sale.id,
         productName: sale.recipeName,
-        date: sale.saleDate?.$date ? new Date(sale.saleDate.$date).toISOString() : new Date().toISOString(),
-        qty: quantity,
-        total: totalPrice,
-        profit,
+        date: sale.saleDate.toISOString(),
+        qty: sale.quantity,
+        total: sale.totalPrice,
+        profit: sale.profit,
         color: null,
       };
     });
