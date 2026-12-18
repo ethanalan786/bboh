@@ -4,12 +4,6 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
   experimental: {
-    turbo: {
-      resolveAlias: {
-        // Fix for Turbopack font resolution issue
-        '@vercel/turbopack-next/internal/font/google/font': false,
-      },
-    },
     serverActions: {
       bodySizeLimit: '10mb',
     },
