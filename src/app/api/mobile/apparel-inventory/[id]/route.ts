@@ -125,15 +125,15 @@ export async function GET(
     // Calculate total added and sold
     const totalAdded = history
       .filter(h => h.type === 'created' && h.quantity > 0)
-      .reduce((sum, h) => sum + h.quantity, 0);
-    
+      .reduce((sum: number, h) => sum + h.quantity, 0);
+
     const totalSold = history
       .filter(h => h.label === 'Sale')
-      .reduce((sum, h) => sum + Math.abs(h.quantity), 0);
+      .reduce((sum: number, h) => sum + Math.abs(h.quantity), 0);
 
     const totalReturns = history
       .filter(h => h.type === 'returned')
-      .reduce((sum, h) => sum + Math.abs(h.quantity), 0);
+      .reduce((sum: number, h) => sum + Math.abs(h.quantity), 0);
 
     // Stock level status
     let stockLevel: 'low' | 'medium' | 'high' = 'medium';
