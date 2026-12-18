@@ -1,4 +1,4 @@
-import { Archivo, Cormorant_Garamond, Geist, Instrument_Serif, Inter } from 'next/font/google'
+import { Archivo, Cormorant_Garamond, Geist, Instrument_Serif } from 'next/font/google'
 import localFont from 'next/font/local'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
@@ -22,11 +22,6 @@ const cormorant = Cormorant_Garamond({
 const archivo = Archivo({
   subsets: ['latin'],
   variable: '--font-archivo',
-  weight: ['400', '500', '600', '700'],
-})
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
   weight: ['400', '500', '600', '700'],
 })
 
@@ -80,7 +75,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${instrumentSerif.variable} ${cormorant.variable} ${archivo.variable} ${inter.variable} ${saprona.variable}`}>
+    <html lang="en" className={`${geist.variable} ${instrumentSerif.variable} ${cormorant.variable} ${archivo.variable} ${saprona.variable}`}>
       <body className="antialiased">
         <TooltipProvider>
         <SessionProvider>
