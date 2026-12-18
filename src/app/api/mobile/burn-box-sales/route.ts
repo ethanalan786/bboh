@@ -7,10 +7,7 @@ export async function GET(request: NextRequest) {
     const apiKey = request.headers.get('x-api-key');
     const mobileApiKey = process.env.MOBILE_API_KEY;
 
-    console.log('Burn box sales API Key check:', { hasKey: !!apiKey, envKey: !!mobileApiKey, keyMatch: apiKey === mobileApiKey });
-
     if (!apiKey || apiKey !== mobileApiKey) {
-      console.error('Unauthorized: API key missing or invalid');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -18,8 +15,6 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const daysParam = searchParams.get('days');
     const days = daysParam ? parseInt(daysParam, 10) : 30;
-
-    console.log('Fetching burn box sales for days:', days);
 
     // Calculate date filter
     const filterDate = new Date();
@@ -37,8 +32,6 @@ export async function GET(request: NextRequest) {
       },
       take: 100
     });
-
-    console.log('Found', sales.length, 'burn box sales');
 
     // Transform sales data
     const transformedSales = sales.map((sale) => {
