@@ -18,12 +18,16 @@ export async function GET(
 
     const { id } = await params;
 
+    console.log('Fetching burn box sale with ID:', id);
+
     // Fetch specific Burn Box sale by ID
     const saleResult = await prisma.$runCommandRaw({
       find: 'BurnBoxSale',
       filter: { _id: { $oid: id } },
       limit: 1
     }) as any;
+
+    console.log('Sale result:', JSON.stringify(saleResult, null, 2));
 
     const sales = saleResult.cursor?.firstBatch || [];
     const sale = sales[0];

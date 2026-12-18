@@ -15,6 +15,14 @@ const formatCurrency = (num: number): string => {
 
 export async function GET(request: NextRequest) {
   try {
+    // Verify API key
+    const apiKey = request.headers.get('x-api-key');
+    const mobileApiKey = process.env.MOBILE_API_KEY;
+
+    if (!apiKey || apiKey !== mobileApiKey) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const searchParams = request.nextUrl.searchParams;
     const days = parseInt(searchParams.get('days') || '30');
 
