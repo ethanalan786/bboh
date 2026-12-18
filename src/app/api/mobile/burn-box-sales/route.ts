@@ -13,10 +13,21 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    // Get days parameter for filtering
+    const { searchParams } = new URL(request.url);
+    const daysParam = searchParams.get('days');
+    const days = daysParam ? parseInt(daysParam, 10) : 30;
+
+    // Calculate date filter
+    const filterDate = new Date();
+    filterDate.setDate(filterDate.getDate() - days);
+
     // Fetch Burn Box sales
     const salesResults = await prisma.$runCommandRaw({
       find: 'BurnBoxSale',
-      filter: {},
+      filter: {
+        saleDate: { $gte: { $date: filterDate.toISOString() } }
+      },
       sort: { saleDate: -1 },
       limit: 100
     }) as any;
@@ -51,7 +62,10 @@ export async function GET(request: NextRequest) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const todayRevenue = transformedSales
-      .filter((s: any) => new Date(s.date) >= today)
+      .filter((s: any) => {
+        const saleDate = new Date(s.date);
+        return saleDate >= today && saleDate < new Date(today.getTime() + 24 * 60 * 60 * 1000);
+      })
       .reduce((sum: number, s: any) => sum + (typeof s.total === 'number' ? s.total : parseFloat(String(s.total) || '0')), 0);
 
     // Find top seller
