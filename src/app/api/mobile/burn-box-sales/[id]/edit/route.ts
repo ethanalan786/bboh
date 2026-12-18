@@ -10,13 +10,18 @@ export async function PUT(
     const apiKey = request.headers.get('x-api-key');
     const mobileApiKey = process.env.MOBILE_API_KEY;
 
+    console.log('[Edit Burn Box Sale] API Key check:', { hasKey: !!apiKey, envKey: !!mobileApiKey });
+
     if (!apiKey || apiKey !== mobileApiKey) {
+      console.error('[Edit Burn Box Sale] Unauthorized');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const { id: saleId } = await params;
     const body = await request.json();
     const { quantity, unitPrice } = body;
+
+    console.log('[Edit Burn Box Sale] Request:', { saleId, quantity, unitPrice });
 
     if (!saleId) {
       return NextResponse.json({ error: 'Sale ID is required' }, { status: 400 });
@@ -27,18 +32,27 @@ export async function PUT(
       where: { id: saleId },
     });
 
+    console.log('[Edit Burn Box Sale] Sale found:', !!sale);
+
     if (!sale) {
+      console.error('[Edit Burn Box Sale] Sale not found:', saleId);
       return NextResponse.json({ error: 'Burn Box sale not found' }, { status: 404 });
     }
+
+    console.log('[Edit Burn Box Sale] Original sale:', JSON.stringify(sale, null, 2));
 
     // Calculate new values
     const newQuantity = quantity !== undefined ? quantity : sale.quantity;
     const newUnitPrice = unitPrice !== undefined ? unitPrice : sale.unitPrice;
     const newTotalPrice = newQuantity * newUnitPrice;
 
+    console.log('[Edit Burn Box Sale] Calculated values:', { newQuantity, newUnitPrice, newTotalPrice });
+
     // For burn box sales, we keep the original ingredient cost and recalculate profit
     const newProfit = newTotalPrice - sale.ingredientCost;
     const newProfitMargin = newTotalPrice > 0 ? (newProfit / newTotalPrice) * 100 : 0;
+
+    console.log('[Edit Burn Box Sale] Updating sale...');
 
     // Update the sale
     const updatedSale = await prisma.burnBoxSale.update({
@@ -53,6 +67,8 @@ export async function PUT(
       },
     });
 
+    console.log('[Edit Burn Box Sale] Updated successfully:', JSON.stringify(updatedSale, null, 2));
+
     return NextResponse.json({
       success: true,
       sale: {
@@ -65,9 +81,10 @@ export async function PUT(
       },
     });
   } catch (error) {
-    console.error('Mobile edit burn box sale error:', error);
+    console.error('[Edit Burn Box Sale] Error:', error);
+    console.error('[Edit Burn Box Sale] Error stack:', error instanceof Error ? error.stack : 'No stack');
     return NextResponse.json(
-      { message: 'Server error editing burn box sale' },
+      { message: 'Server error editing burn box sale', error: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
     );
   }
