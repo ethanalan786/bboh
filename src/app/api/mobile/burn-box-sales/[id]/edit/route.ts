@@ -63,7 +63,6 @@ export async function PUT(
         totalPrice: newTotalPrice,
         profit: newProfit,
         profitMargin: newProfitMargin,
-        updatedAt: new Date(),
       },
     });
 
