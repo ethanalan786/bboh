@@ -30,19 +30,7 @@ export async function GET(
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    // Check if it's an apparel product
-    const apparelCategory = await prisma.productCategory.findFirst({
-      where: {
-        name: {
-          contains: 'apparel',
-          mode: 'insensitive'
-        }
-      }
-    });
-
-    if (!apparelCategory || product.categoryId !== apparelCategory.id) {
-      return NextResponse.json({ error: 'Not an apparel product' }, { status: 400 });
-    }
+    // Category check removed - allow all products for inventory viewing
 
     // Fetch stock history for this product
     const stockHistoryRecords = await prisma.stockHistory.findMany({
@@ -115,7 +103,7 @@ export async function GET(
 
       const idStr = record._id
         ? (typeof record._id === 'object' && record._id.toString ? record._id.toString() : String(record._id))
-        : '';
+        : `${record.date.getTime()}-${Math.random().toString(36).substr(2, 9)}`;
 
       return {
         id: idStr,

@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Get the Apparel category
+    // Get the Apparel and Burn Box categories
     const apparelCategory = await prisma.productCategory.findFirst({
       where: {
         name: {
@@ -23,7 +23,16 @@ export async function GET(request: NextRequest) {
       }
     });
 
-    if (!apparelCategory) {
+    const burnBoxCategory = await prisma.productCategory.findFirst({
+      where: {
+        name: {
+          contains: 'burn box',
+          mode: 'insensitive'
+        }
+      }
+    });
+
+    if (!apparelCategory && !burnBoxCategory) {
       return NextResponse.json({
         totalRevenue: 0,
         orders: 0,
@@ -34,6 +43,11 @@ export async function GET(request: NextRequest) {
         sales: []
       });
     }
+
+    const validCategoryIds = [
+      ...(apparelCategory ? [apparelCategory.id] : []),
+      ...(burnBoxCategory ? [burnBoxCategory.id] : []),
+    ];
 
     // Use raw MongoDB to fetch sales for apparel products
     const salesResults = await prisma.$runCommandRaw({
@@ -78,8 +92,8 @@ export async function GET(request: NextRequest) {
           }
         }
 
-        // Check if this is an apparel product
-        if (!product || product.categoryId !== apparelCategory.id) {
+        // Check if this is an apparel or burn box product
+        if (!product || (product.categoryId && validCategoryIds.length > 0 && !validCategoryIds.includes(product.categoryId))) {
           return null;
         }
 
@@ -124,6 +138,8 @@ export async function GET(request: NextRequest) {
         const costPrice = product?.costPrice || 0;
         const totalCost = costPrice * quantity;
         const grossProfit = finalPrice - totalCost;
+        const returnedQuantity = sale.returnedQuantity || 0;
+        const isReturned = returnedQuantity > 0;
 
         return {
           id: sale._id?.$oid || sale._id,
@@ -136,6 +152,7 @@ export async function GET(request: NextRequest) {
           discountPercent: discountPercentage,
           frontDesk: user?.name || null,
           color: product?.color || null,
+          isReturned,
         };
       })
     );
