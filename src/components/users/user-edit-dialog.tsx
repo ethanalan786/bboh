@@ -55,15 +55,14 @@ interface UserFormData {
 const ROLES = [
   { value: 'ADMIN', label: 'Admin' },
   { value: 'FRONT_DESK', label: 'Front Desk' },
-  { value: 'INVENTORY', label: 'Inventory' },
-  { value: 'CUSTOMER', label: 'Customer' }
+  { value: 'INVENTORY', label: 'Inventory' }
 ]
 
 export function UserEditDialog({ open, onOpenChange, user, onSubmit, isLoading }: UserEditDialogProps) {
   const [formData, setFormData] = useState<UserFormData>({
     name: "",
     email: "",
-    role: "CUSTOMER",
+    role: "FRONT_DESK",
     phone: "",
     address: "",
     city: "",

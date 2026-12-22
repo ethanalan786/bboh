@@ -34,10 +34,10 @@ export async function POST(request: Request) {
     }
 
     // Validate role if provided
-    const validRoles = ['ADMIN', 'FRONT_DESK', 'INVENTORY', 'CUSTOMER']
+    const validRoles = ['ADMIN', 'FRONT_DESK', 'INVENTORY']
     if (role && !validRoles.includes(role)) {
       return NextResponse.json(
-        { error: 'Invalid role. Must be one of: ADMIN, FRONT_DESK, INVENTORY, CUSTOMER' },
+        { error: 'Invalid role. Must be one of: ADMIN, FRONT_DESK, INVENTORY' },
         { status: 400 }
       )
     }

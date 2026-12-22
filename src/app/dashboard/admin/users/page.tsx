@@ -487,8 +487,6 @@ const UsersPage = () => {
         return "bg-blue-500/10 text-blue-500 border-blue-500/20"
       case 'INVENTORY':
         return "bg-green-500/10 text-green-500 border-green-500/20"
-      case 'CUSTOMER':
-        return "bg-orange-500/10 text-orange-500 border-orange-500/20"
       default:
         return "bg-gray-500/10 text-gray-500 border-gray-500/20"
     }
@@ -502,8 +500,6 @@ const UsersPage = () => {
         return 'Front Desk'
       case 'INVENTORY':
         return 'Inventory'
-      case 'CUSTOMER':
-        return 'Customer'
       default:
         return role
     }
@@ -657,16 +653,6 @@ const UsersPage = () => {
                     }`}
                   >
                     Inventory
-                  </button>
-                  <button
-                    onClick={() => setRoleFilter("CUSTOMER")}
-                    className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                      roleFilter === "CUSTOMER"
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    Customer
                   </button>
                 </div>
               </div>

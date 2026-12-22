@@ -41,15 +41,14 @@ interface UserCreateDialogProps {
 const ROLES = [
   { value: 'ADMIN', label: 'Admin' },
   { value: 'FRONT_DESK', label: 'Front Desk' },
-  { value: 'INVENTORY', label: 'Inventory' },
-  { value: 'CUSTOMER', label: 'Customer' }
+  { value: 'INVENTORY', label: 'Inventory' }
 ]
 
 export function UserCreateDialog({ open, onOpenChange, onSubmit, isLoading }: UserCreateDialogProps) {
   const [formData, setFormData] = useState<UserFormData>({
     name: "",
     email: "",
-    role: "CUSTOMER",
+    role: "FRONT_DESK",
     phone: "",
     address: "",
     city: "",
@@ -63,7 +62,7 @@ export function UserCreateDialog({ open, onOpenChange, onSubmit, isLoading }: Us
     setFormData({
       name: "",
       email: "",
-      role: "CUSTOMER",
+      role: "FRONT_DESK",
       phone: "",
       address: "",
       city: "",

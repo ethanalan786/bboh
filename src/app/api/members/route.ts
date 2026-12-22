@@ -13,7 +13,50 @@ export async function GET(request: Request) {
     }
 
     const members = await prisma.member.findMany({
-      include: {
+      select: {
+        id: true,
+        userId: true,
+        membershipId: true,
+        startDate: true,
+        endDate: true,
+        isActive: true,
+        // Details
+        firstName: true,
+        lastName: true,
+        dateOfBirth: true,
+        gender: true,
+        keyFoBOrToken: true,
+        portraitPhoto: true,
+        // Contact
+        email: true,
+        cellPhone: true,
+        workPhone: true,
+        club: true,
+        tags: true,
+        // Address
+        street: true,
+        city: true,
+        postalCode: true,
+        suburb: true,
+        // Marketing
+        sourcePromotionId: true,
+        referredByMemberId: true,
+        // Additional Details
+        trainerName: true,
+        joiningDate: true,
+        occupation: true,
+        organization: true,
+        involvementTypeId: true,
+        // Emergency Contact
+        emergencyContactName: true,
+        emergencyContactRelationship: true,
+        emergencyContactPhone: true,
+        emergencyContactEmail: true,
+        medicalConditions: true,
+        notes: true,
+        createdAt: true,
+        updatedAt: true,
+        // Relations
         user: {
           select: {
             id: true,
@@ -46,7 +89,10 @@ export async function GET(request: Request) {
           }
         },
         referredByMember: {
-          include: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
             user: {
               select: {
                 name: true,
@@ -115,7 +161,6 @@ export async function POST(request: Request) {
       suburb,
       // Marketing
       sourcePromotionId,
-      referredByMemberId,
       // Additional Details
       trainerName,
       joiningDate,
@@ -141,16 +186,67 @@ export async function POST(request: Request) {
       )
     }
 
-    // Check if email already exists
+    // Validate image size (limit to 5MB base64 encoded)
+    if (portraitPhoto && portraitPhoto.length > 5000000) {
+      return NextResponse.json(
+        { error: 'Image size too large. Maximum size is 5MB.' },
+        { status: 400 }
+      )
+    }
+
+    // Convert empty strings to undefined for ObjectId fields
+    const cleanSourcePromotionId = sourcePromotionId || undefined
+    const cleanInvolvementTypeId = involvementTypeId || undefined
+
+    // Check if email already exists in User or Member collection
     const existingUser = await prisma.user.findUnique({
       where: { email }
     })
 
-    if (existingUser) {
+    const existingMember = await prisma.member.findFirst({
+      where: { email }
+    })
+
+    // Block if staff user (ADMIN or FRONT_DESK)
+    if (existingUser && (existingUser.role === 'ADMIN' || existingUser.role === 'FRONT_DESK')) {
       return NextResponse.json(
-        { error: 'User with this email already exists' },
+        { error: `The email "${email}" is already registered as a staff account` },
         { status: 400 }
       )
+    }
+
+    // Block if member already exists
+    if (existingMember) {
+      return NextResponse.json(
+        { error: `The email "${email}" is already registered as a member` },
+        { status: 400 }
+      )
+    }
+
+    // Create or update user (members don't need a user role)
+    let user
+    if (existingUser) {
+      // Update existing user with new info
+      user = await prisma.user.update({
+        where: { id: existingUser.id },
+        data: {
+          name: `${firstName} ${lastName}`,
+          phone: cellPhone,
+          image: portraitPhoto,
+          isActive: true
+        }
+      })
+    } else {
+      // Create new user without a role (members don't need login access)
+      user = await prisma.user.create({
+        data: {
+          email,
+          name: `${firstName} ${lastName}`,
+          phone: cellPhone,
+          image: portraitPhoto,
+          isActive: true
+        }
+      })
     }
 
     // Get membership details to calculate end date
@@ -169,18 +265,6 @@ export async function POST(request: Request) {
     const startDate = new Date(joiningDate)
     const endDate = new Date(startDate)
     endDate.setDate(endDate.getDate() + membership.durationDays)
-
-    // Create user
-    const user = await prisma.user.create({
-      data: {
-        email,
-        name: `${firstName} ${lastName}`,
-        phone: cellPhone,
-        image: portraitPhoto,
-        role: 'CUSTOMER',
-        isActive: true
-      }
-    })
 
     // Create member
     const member = await prisma.member.create({
@@ -209,14 +293,13 @@ export async function POST(request: Request) {
         postalCode,
         suburb,
         // Marketing
-        sourcePromotionId,
-        referredByMemberId,
+        sourcePromotionId: cleanSourcePromotionId,
         // Additional Details
         trainerName,
         joiningDate: new Date(joiningDate),
         occupation,
         organization,
-        involvementTypeId,
+        involvementTypeId: cleanInvolvementTypeId,
         // Emergency Contact
         emergencyContactName,
         emergencyContactRelationship,

@@ -632,7 +632,7 @@ export default function SalesDashboard() {
                                     <StatCard
                                         icon={<Target size={16} />}
                                         value={kpiData?.uniqueCustomers?.toLocaleString() || '0'}
-                                        label="New Customers"
+                                        label="New Members"
                                         period="vs previous period"
                                         change={`${kpiData?.comparison?.customersChange >= 0 ? '+' : ''}${kpiData?.comparison?.customersChange?.toFixed(0) || 0}%`}
                                         trend={kpiData?.comparison?.customersChange >= 0 ? 'up' : 'down'}

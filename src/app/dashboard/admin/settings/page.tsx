@@ -318,6 +318,171 @@ export default function SettingsPage() {
     }
   }
 
+  const fetchSourcePromotions = async () => {
+    try {
+      const res = await fetch('/api/settings/source-promotions')
+      if (res.ok) {
+        const data = await res.json()
+        setSourcePromotions(data || [])
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  useEffect(() => { fetchSourcePromotions() }, [])
+
+  const handleAddSourcePromotion = async () => {
+    try {
+      const res = await fetch('/api/settings/source-promotions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newSourcePromotion),
+      })
+      if (res.ok) {
+        setNewSourcePromotion({ name: '', description: '' })
+        setShowAddSourcePromotion(false)
+        fetchSourcePromotions()
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const handleDeleteSourcePromotion = async (id: string) => {
+    try {
+      const res = await fetch(`/api/settings/source-promotions/${id}`, {
+        method: 'DELETE',
+      })
+      if (res.ok) fetchSourcePromotions()
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const handleToggleSourcePromotion = async (id: string, isActive: boolean) => {
+    try {
+      const res = await fetch(`/api/settings/source-promotions/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: !isActive }),
+      })
+      if (res.ok) fetchSourcePromotions()
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const fetchInvolvementTypes = async () => {
+    try {
+      const res = await fetch('/api/settings/involvement-types')
+      if (res.ok) {
+        const data = await res.json()
+        setInvolvementTypes(data || [])
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  useEffect(() => { fetchInvolvementTypes() }, [])
+
+  const handleAddInvolvementType = async () => {
+    try {
+      const res = await fetch('/api/settings/involvement-types', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newInvolvementType),
+      })
+      if (res.ok) {
+        setNewInvolvementType({ name: '', description: '' })
+        setShowAddInvolvementType(false)
+        fetchInvolvementTypes()
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const handleDeleteInvolvementType = async (id: string) => {
+    try {
+      const res = await fetch(`/api/settings/involvement-types/${id}`, {
+        method: 'DELETE',
+      })
+      if (res.ok) fetchInvolvementTypes()
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const handleToggleInvolvementType = async (id: string, isActive: boolean) => {
+    try {
+      const res = await fetch(`/api/settings/involvement-types/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: !isActive }),
+      })
+      if (res.ok) fetchInvolvementTypes()
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const fetchSalesRepresentatives = async () => {
+    try {
+      const res = await fetch('/api/settings/sales-representatives')
+      if (res.ok) {
+        const data = await res.json()
+        setSalesRepresentatives(data || [])
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  useEffect(() => { fetchSalesRepresentatives() }, [])
+
+  const handleAddSalesRepresentative = async () => {
+    try {
+      const res = await fetch('/api/settings/sales-representatives', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newSalesRepresentative),
+      })
+      if (res.ok) {
+        setNewSalesRepresentative({ name: '', email: '', phone: '' })
+        setShowAddSalesRepresentative(false)
+        fetchSalesRepresentatives()
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const handleDeleteSalesRepresentative = async (id: string) => {
+    try {
+      const res = await fetch(`/api/settings/sales-representatives/${id}`, {
+        method: 'DELETE',
+      })
+      if (res.ok) fetchSalesRepresentatives()
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const handleToggleSalesRepresentative = async (id: string, isActive: boolean) => {
+    try {
+      const res = await fetch(`/api/settings/sales-representatives/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: !isActive }),
+      })
+      if (res.ok) fetchSalesRepresentatives()
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
   const handleSave = async () => {
     try {
       setIsSaving(true)
@@ -891,6 +1056,307 @@ liters = 1 × GALLON_TO_LITER = 3.785 L`}
               </div>
             </section>
 
+            {/* ── Source Promotions ── */}
+            <section className="space-y-1">
+              <SectionHeader
+                label="Source Promotions"
+                description="Manage marketing source promotions for member tracking."
+              />
+              <div className="py-3 space-y-3">
+                <div className="space-y-2">
+                  {sourcePromotions.map((promotion) => (
+                    <div
+                      key={promotion.id}
+                      className="flex items-center justify-between p-3 rounded-md bg-white/2 border border-white/4"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Tag className="h-4 w-4 text-white/40" />
+                        <div>
+                          <p className="text-sm font-medium text-white/70">{promotion.name}</p>
+                          {promotion.description && (
+                            <p className="text-xs text-white/30">{promotion.description}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={promotion.isActive}
+                          onCheckedChange={() => handleToggleSourcePromotion(promotion.id, promotion.isActive)}
+                          className="data-[state=checked]:bg-emerald-500"
+                        />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteSourcePromotion(promotion.id)}
+                          className="text-white/30 hover:text-red-400 hover:bg-red-400/10"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {!showAddSourcePromotion ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAddSourcePromotion(true)}
+                    className="w-full border-white/10 text-white/50 hover:text-white hover:bg-white/5"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Source Promotion
+                  </Button>
+                ) : (
+                  <div className="p-4 rounded-md bg-white/2 border border-white/4 space-y-3">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-medium text-white/50">Name</Label>
+                      <Input
+                        value={newSourcePromotion.name}
+                        onChange={(e) => setNewSourcePromotion({ ...newSourcePromotion, name: e.target.value })}
+                        placeholder="e.g., Facebook Ad, Referral, Walk-in"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-medium text-white/50">Description (optional)</Label>
+                      <Input
+                        value={newSourcePromotion.description}
+                        onChange={(e) => setNewSourcePromotion({ ...newSourcePromotion, description: e.target.value })}
+                        placeholder="Brief description of the promotion source"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 pt-2">
+                      <Button
+                        size="sm"
+                        onClick={handleAddSourcePromotion}
+                        disabled={!newSourcePromotion.name}
+                        className="bg-emerald-500 hover:bg-emerald-600"
+                      >
+                        <Save className="h-4 w-4 mr-2" />
+                        Add Promotion
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setShowAddSourcePromotion(false)
+                          setNewSourcePromotion({ name: '', description: '' })
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* ── Involvement Types ── */}
+            <section className="space-y-1">
+              <SectionHeader
+                label="Involvement Types"
+                description="Manage member involvement types for categorization."
+              />
+              <div className="py-3 space-y-3">
+                <div className="space-y-2">
+                  {involvementTypes.map((type) => (
+                    <div
+                      key={type.id}
+                      className="flex items-center justify-between p-3 rounded-md bg-white/2 border border-white/4"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Tag className="h-4 w-4 text-white/40" />
+                        <div>
+                          <p className="text-sm font-medium text-white/70">{type.name}</p>
+                          {type.description && (
+                            <p className="text-xs text-white/30">{type.description}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={type.isActive}
+                          onCheckedChange={() => handleToggleInvolvementType(type.id, type.isActive)}
+                          className="data-[state=checked]:bg-emerald-500"
+                        />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteInvolvementType(type.id)}
+                          className="text-white/30 hover:text-red-400 hover:bg-red-400/10"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {!showAddInvolvementType ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAddInvolvementType(true)}
+                    className="w-full border-white/10 text-white/50 hover:text-white hover:bg-white/5"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Involvement Type
+                  </Button>
+                ) : (
+                  <div className="p-4 rounded-md bg-white/2 border border-white/4 space-y-3">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-medium text-white/50">Name</Label>
+                      <Input
+                        value={newInvolvementType.name}
+                        onChange={(e) => setNewInvolvementType({ ...newInvolvementType, name: e.target.value })}
+                        placeholder="e.g., Regular, Competitive, Casual"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-medium text-white/50">Description (optional)</Label>
+                      <Input
+                        value={newInvolvementType.description}
+                        onChange={(e) => setNewInvolvementType({ ...newInvolvementType, description: e.target.value })}
+                        placeholder="Brief description of the involvement type"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 pt-2">
+                      <Button
+                        size="sm"
+                        onClick={handleAddInvolvementType}
+                        disabled={!newInvolvementType.name}
+                        className="bg-emerald-500 hover:bg-emerald-600"
+                      >
+                        <Save className="h-4 w-4 mr-2" />
+                        Add Type
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setShowAddInvolvementType(false)
+                          setNewInvolvementType({ name: '', description: '' })
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* ── Sales Representatives ── */}
+            <section className="space-y-1">
+              <SectionHeader
+                label="Sales Representatives"
+                description="Manage sales representatives for member assignments."
+              />
+              <div className="py-3 space-y-3">
+                <div className="space-y-2">
+                  {salesRepresentatives.map((rep) => (
+                    <div
+                      key={rep.id}
+                      className="flex items-center justify-between p-3 rounded-md bg-white/2 border border-white/4"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Tag className="h-4 w-4 text-white/40" />
+                        <div>
+                          <p className="text-sm font-medium text-white/70">{rep.name}</p>
+                          {(rep.email || rep.phone) && (
+                            <p className="text-xs text-white/30">{rep.email || rep.phone}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={rep.isActive}
+                          onCheckedChange={() => handleToggleSalesRepresentative(rep.id, rep.isActive)}
+                          className="data-[state=checked]:bg-emerald-500"
+                        />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteSalesRepresentative(rep.id)}
+                          className="text-white/30 hover:text-red-400 hover:bg-red-400/10"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {!showAddSalesRepresentative ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAddSalesRepresentative(true)}
+                    className="w-full border-white/10 text-white/50 hover:text-white hover:bg-white/5"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Sales Representative
+                  </Button>
+                ) : (
+                  <div className="p-4 rounded-md bg-white/2 border border-white/4 space-y-3">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-medium text-white/50">Name</Label>
+                      <Input
+                        value={newSalesRepresentative.name}
+                        onChange={(e) => setNewSalesRepresentative({ ...newSalesRepresentative, name: e.target.value })}
+                        placeholder="Sales representative name"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-medium text-white/50">Email (optional)</Label>
+                      <Input
+                        type="email"
+                        value={newSalesRepresentative.email}
+                        onChange={(e) => setNewSalesRepresentative({ ...newSalesRepresentative, email: e.target.value })}
+                        placeholder="Email address"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-medium text-white/50">Phone (optional)</Label>
+                      <Input
+                        value={newSalesRepresentative.phone}
+                        onChange={(e) => setNewSalesRepresentative({ ...newSalesRepresentative, phone: e.target.value })}
+                        placeholder="Phone number"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div className="flex items-center gap-2 pt-2">
+                      <Button
+                        size="sm"
+                        onClick={handleAddSalesRepresentative}
+                        disabled={!newSalesRepresentative.name}
+                        className="bg-emerald-500 hover:bg-emerald-600"
+                      >
+                        <Save className="h-4 w-4 mr-2" />
+                        Add Representative
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setShowAddSalesRepresentative(false)
+                          setNewSalesRepresentative({ name: '', email: '', phone: '' })
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+
             {/* ── Notifications ── */}
             <section className="space-y-1">
               <SectionHeader
@@ -972,4 +1438,28 @@ liters = 1 × GALLON_TO_LITER = 3.785 L`}
             </section>
 
             {/* Bottom save */}
-           
+            <div className="pt-4 border-t border-white/[0.06] flex items-center justify-end gap-3 pb-10">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={fetchSettings}
+                className="h-8 px-4 text-xs text-white/40 hover:text-white hover:bg-white/[0.06]"
+              >
+                Discard
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleSave}
+                disabled={isSaving}
+                className="h-8 px-5 text-xs bg-white text-black hover:bg-white/90 font-semibold"
+              >
+                {isSaving ? 'Saving…' : 'Save Changes'}
+              </Button>
+            </div>
+
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
+    </div>
+  )
+}

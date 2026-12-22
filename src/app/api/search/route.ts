@@ -169,52 +169,61 @@ export async function GET(request: NextRequest) {
       total += saleCount
     }
 
-    // Search customers if type includes customers or no type specified
-    if (type.length === 0 || type.includes("customers")) {
-      const customers = await prisma.user.findMany({
+    // Search members if type includes customers (for backwards compatibility) or members
+    if (type.length === 0 || type.includes("customers") || type.includes("members")) {
+      const members = await prisma.member.findMany({
         where: {
-          role: "CUSTOMER",
           OR: [
-            { name: { contains: query, mode: "insensitive" } },
+            { firstName: { contains: query, mode: "insensitive" } },
+            { lastName: { contains: query, mode: "insensitive" } },
             { email: { contains: query, mode: "insensitive" } },
-            { phone: { contains: query, mode: "insensitive" } },
+            { cellPhone: { contains: query, mode: "insensitive" } },
           ],
         },
         select: {
           id: true,
-          name: true,
+          firstName: true,
+          lastName: true,
           email: true,
-          phone: true,
+          cellPhone: true,
+          membership: {
+            select: {
+              membershipType: true,
+              isVIP: true
+            }
+          }
         },
         take: limit,
         skip: offset,
       })
 
-      const customerCount = await prisma.user.count({
+      const memberCount = await prisma.member.count({
         where: {
-          role: "CUSTOMER",
           OR: [
-            { name: { contains: query, mode: "insensitive" } },
+            { firstName: { contains: query, mode: "insensitive" } },
+            { lastName: { contains: query, mode: "insensitive" } },
             { email: { contains: query, mode: "insensitive" } },
-            { phone: { contains: query, mode: "insensitive" } },
+            { cellPhone: { contains: query, mode: "insensitive" } },
           ],
         },
       })
 
       results.push(
-        ...customers.map((customer) => ({
-          type: "customer",
-          id: customer.id,
-          name: customer.name,
-          description: `${customer.email || 'No email'} • ${customer.phone || 'No phone'}`,
+        ...members.map((member) => ({
+          type: "member",
+          id: member.id,
+          name: `${member.firstName} ${member.lastName}`,
+          description: `${member.email || 'No email'} • ${member.cellPhone || 'No phone'} • ${member.membership?.membershipType || 'No membership'}`,
           metadata: {
-            email: customer.email,
-            phone: customer.phone,
+            email: member.email,
+            phone: member.cellPhone,
+            membershipType: member.membership?.membershipType,
+            isVIP: member.membership?.isVIP,
           },
         }))
       )
 
-      total += customerCount
+      total += memberCount
     }
 
     // Search BurnBox sales if type includes sales or no type specified

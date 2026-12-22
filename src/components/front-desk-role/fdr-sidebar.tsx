@@ -13,7 +13,6 @@ import {
     Clock,
     Edit,
     History,
-    User,
     CircleHelp,
     Lock,
     Users,
@@ -47,7 +46,6 @@ const NAV_ITEMS: NavItem[] = [
     { icon: History, label: "Stock History", href: "/dashboard/front-desk-role/stock/history", disabled: true },
     { icon: Clock, label: "My Recent Sales", href: "/dashboard/front-desk-role/sales", disabled: true },
     { icon: Edit, label: "Adjustments", href: "/dashboard/front-desk-role/adjustments", disabled: true },
-    { icon: User, label: "Customers", href: "/dashboard/front-desk-role/customers", disabled: true },
     { icon: CircleHelp, label: "Help & Guide", href: "/dashboard/front-desk-role/help", disabled: true },
 ];
 

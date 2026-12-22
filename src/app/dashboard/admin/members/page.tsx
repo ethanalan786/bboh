@@ -3,16 +3,16 @@
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { format } from 'date-fns'
+import { ChevronRight, Plus, Search } from 'lucide-react'
 import { AppSidebar } from '@/components/app-sidebar'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
-
-import { Users, Mail, Phone, Calendar, Clock, MapPin, Coffee, Search, User } from 'lucide-react'
 import { Input } from '@/components/ui/input'
+import { Separator } from '@/components/ui/separator'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { cn } from '@/lib/utils'
 
 interface Member {
   id: string
@@ -31,14 +31,26 @@ interface Member {
     durationDays: number
     isVIP: boolean
   }
+  firstName: string
+  lastName: string
+  portraitPhoto?: string | null
   startDate: string
   endDate: string
   isActive: boolean
-  emergencyContact?: string
-  emergencyPhone?: string
+  email: string
+  cellPhone?: string
+  emergencyContactName?: string
+  emergencyContactPhone?: string
   medicalConditions?: string
   trainerName?: string
   notes?: string
+  sourcePromotion?: { id: string; name: string }
+  involvementType?: { id: string; name: string }
+  referredByMember?: {
+    firstName: string
+    lastName: string
+    user: { email: string }
+  }
   checkIns: {
     id: string
     checkInTime: string
@@ -55,12 +67,69 @@ interface Member {
   }[]
 }
 
+const FILTERS = ['all', 'active', 'inactive'] as const
+type Filter = (typeof FILTERS)[number]
+
+const COLUMNS = 'md:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_110px_90px_16px]'
+
+const fullName = (m: Member) =>
+  [m.firstName, m.lastName].filter(Boolean).join(' ') || m.user.name || 'Unnamed member'
+
+const planName = (m: Member) =>
+  m.membership?.membershipType.replace(/_/g, ' ').toLowerCase() ?? 'No plan'
+
+const formatDate = (value: string, pattern = 'd MMM yyyy') =>
+  value ? format(new Date(value), pattern) : '—'
+
+function Avatar({ member, className }: { member: Member; className?: string }) {
+  const photo = member.portraitPhoto || member.user.image
+  const initials = fullName(member).split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()
+
+  return (
+    <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-medium text-muted-foreground', className)}>
+      {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : initials}
+    </span>
+  )
+}
+
+function Status({ active }: { active: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-sm">
+      <span className={cn('h-1.5 w-1.5 rounded-full', active ? 'bg-emerald-500' : 'bg-muted-foreground/40')} />
+      {active ? 'Active' : 'Inactive'}
+    </span>
+  )
+}
+
+function VipTag() {
+  return <span className="shrink-0 rounded-full border px-2 text-[11px] font-normal text-muted-foreground">VIP</span>
+}
+
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="border-t py-6">
+      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
+      {children}
+    </section>
+  )
+}
+
+function Detail({ label, value }: { label: string; value?: string | null }) {
+  return (
+    <div className="flex justify-between gap-6 py-1.5 text-sm">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 wrap-break-word text-right">{value || '—'}</dd>
+    </div>
+  )
+}
+
 export default function AdminMembersPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
   const [members, setMembers] = useState<Member[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
+  const [filter, setFilter] = useState<Filter>('all')
   const [selectedMember, setSelectedMember] = useState<Member | null>(null)
 
   useEffect(() => {
@@ -72,35 +141,38 @@ export default function AdminMembersPage() {
   }, [status, session, router])
 
   useEffect(() => {
+    const fetchMembers = async () => {
+      try {
+        const response = await fetch('/api/members')
+        if (response.ok) setMembers(await response.json())
+      } catch (error) {
+        console.error('Error fetching members:', error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
     fetchMembers()
   }, [])
 
-  const fetchMembers = async () => {
-    try {
-      const response = await fetch('/api/members')
-      if (response.ok) {
-        const data = await response.json()
-        setMembers(data)
-      }
-    } catch (error) {
-      console.error('Error fetching members:', error)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const filteredMembers = members.filter(member => {
-    const query = searchQuery.toLowerCase()
-    return (
-      member.user.name?.toLowerCase().includes(query) ||
-      member.user.email.toLowerCase().includes(query) ||
-      member.user.phone?.toLowerCase().includes(query)
-    )
+  const query = searchQuery.trim().toLowerCase()
+  const filteredMembers = members.filter((member) => {
+    if (filter !== 'all' && member.isActive !== (filter === 'active')) return false
+    return [fullName(member), member.user.name, member.email, member.user.email, member.cellPhone, member.user.phone]
+      .some((value) => value?.toLowerCase().includes(query))
   })
 
-  const totalCheckIns = members.reduce((sum, m) => sum + m.checkIns.length, 0)
-  const totalOrders = members.reduce((sum, m) => sum + m.smoothieOrders.length, 0)
-  const activeMembers = members.filter(m => m.isActive).length
+  const activeCount = members.filter((m) => m.isActive).length
+  const counts: Record<Filter, number> = {
+    all: members.length,
+    active: activeCount,
+    inactive: members.length - activeCount,
+  }
+  const stats = [
+    { label: 'Total members', value: members.length },
+    { label: 'Active members', value: activeCount },
+    { label: 'Check-ins', value: members.reduce((sum, m) => sum + m.checkIns.length, 0) },
+    { label: 'Smoothie orders', value: members.reduce((sum, m) => sum + m.smoothieOrders.length, 0) },
+  ]
 
   if (status === "loading" || isLoading) {
     return (
@@ -108,7 +180,7 @@ export default function AdminMembersPage() {
         <AppSidebar />
         <SidebarInset>
           <div className="flex h-screen items-center justify-center">
-            <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin" />
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-foreground border-t-transparent" />
           </div>
         </SidebarInset>
       </SidebarProvider>
@@ -119,284 +191,220 @@ export default function AdminMembersPage() {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink href="/dashboard/admin">Dashboard</BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbLink href="/dashboard/admin/memberships">Memberships</BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>Members</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          </div>
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+          <SidebarTrigger className="-ml-1" />
+          <Separator orientation="vertical" className="mr-2 h-4" />
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="/dashboard/admin">Dashboard</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Members</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
         </header>
 
-        <div className="flex flex-1 flex-col gap-5 px-4 sm:gap-6 sm:px-6 pt-5">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground mb-1">All Members</h1>
-            <p className="text-sm text-muted-foreground">View and manage gym members and their activity</p>
+        <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 sm:py-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-semibold tracking-tight">Members</h1>
+              <p className="mt-2 text-sm text-muted-foreground">Manage members and their activity.</p>
+            </div>
+            <Button onClick={() => router.push('/dashboard/admin/members/add')}>
+              <Plus className="mr-1.5 h-4 w-4" />
+              New member
+            </Button>
           </div>
 
-          {/* Stats */}
-          <div className="grid gap-4 md:grid-cols-3">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Members</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{members.length}</div>
-                <p className="text-xs text-muted-foreground">{activeMembers} active</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Check-ins</CardTitle>
-                <Clock className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{totalCheckIns}</div>
-                <p className="text-xs text-muted-foreground">All time</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Smoothie Orders</CardTitle>
-                <Coffee className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{totalOrders}</div>
-                <p className="text-xs text-muted-foreground">All time</p>
-              </CardContent>
-            </Card>
-          </div>
+          <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="bg-background p-4">
+                <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+                <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
 
-          {/* Search */}
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+          <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex gap-1" role="group" aria-label="Filter by status">
+              {FILTERS.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setFilter(key)}
+                  aria-pressed={filter === key}
+                  className={cn(
+                    'rounded-md px-3 py-1.5 text-sm capitalize transition-colors',
+                    filter === key ? 'bg-muted font-medium' : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {key}
+                  <span className="ml-1.5 text-xs tabular-nums text-muted-foreground">{counts[key]}</span>
+                </button>
+              ))}
+            </div>
+            <div className="relative sm:w-72">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search by name, email, or phone..."
+                aria-label="Search members"
+                placeholder="Search name, email or phone"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8"
+                className="pl-9 shadow-none"
               />
             </div>
           </div>
 
-          {/* Members Cards */}
-          <div>
-            <h2 className="text-lg font-semibold mb-4">Member List</h2>
+          <div className="mt-4 border-t">
+            <div className={cn('hidden gap-4 border-b px-2 py-2.5 text-xs text-muted-foreground md:grid', COLUMNS)}>
+              <span>Member</span>
+              <span>Plan</span>
+              <span>Status</span>
+              <span>Check-ins</span>
+            </div>
+
             {filteredMembers.length === 0 ? (
-              <div className="text-center py-8">
-                <Users className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground">
-                  {members.length === 0 ? 'No members found' : 'No members match your search'}
-                </p>
-              </div>
+              <p className="py-16 text-center text-sm text-muted-foreground">
+                {members.length === 0 ? 'No members yet' : 'No members match your search or filter'}
+              </p>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {filteredMembers.map(member => (
-                  <Card
-                    key={member.id}
-                    className="cursor-pointer hover:shadow-md transition-shadow"
-                    onClick={() => setSelectedMember(member)}
-                  >
-                    <CardHeader className="pb-3">
-                      <div className="flex items-start gap-3">
-                        <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center overflow-hidden flex-shrink-0">
-                          {member.user.image ? (
-                            <img
-                              src={member.user.image}
-                              alt={member.user.name || 'Member'}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <User className="h-6 w-6 text-muted-foreground" />
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <CardTitle className="text-base truncate">{member.user.name || 'N/A'}</CardTitle>
-                          <CardDescription className="text-xs truncate">{member.user.email}</CardDescription>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <Badge variant={member.isActive ? 'default' : 'secondary'} className="text-xs">
-                          {member.isActive ? 'Active' : 'Inactive'}
-                        </Badge>
-                        {member.membership.isVIP && (
-                          <Badge variant="secondary" className="text-xs">VIP</Badge>
-                        )}
-                      </div>
-                      <div className="space-y-1 text-sm">
-                        <div className="font-medium">
-                          {member.membership.membershipType.replace(/_/g, ' ')}
-                        </div>
-                        <div className="flex items-center gap-1 text-muted-foreground text-xs">
-                          <Calendar className="w-3 h-3" />
-                          {new Date(member.startDate).toLocaleDateString()} - {new Date(member.endDate).toLocaleDateString()}
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between pt-2 border-t">
-                        <div className="flex items-center gap-1 text-sm">
-                          <Clock className="w-4 h-4 text-muted-foreground" />
-                          <span className="font-medium">{member.checkIns.length}</span>
-                          <span className="text-muted-foreground text-xs">check-ins</span>
-                        </div>
-                        <div className="flex items-center gap-1 text-sm">
-                          <Coffee className="w-4 h-4 text-muted-foreground" />
-                          <span className="font-medium">{member.smoothieOrders.length}</span>
-                          <span className="text-muted-foreground text-xs">orders</span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+              <ul className="divide-y border-b">
+                {filteredMembers.map((member) => (
+                  <li key={member.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMember(member)}
+                      className={cn('grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-2 py-3.5 text-left transition-colors hover:bg-muted/50', COLUMNS)}
+                    >
+                      <span className="flex min-w-0 items-center gap-3">
+                        <Avatar member={member} />
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-2 text-sm font-medium">
+                            <span className="truncate">{fullName(member)}</span>
+                            {member.membership?.isVIP && <VipTag />}
+                          </span>
+                          <span className="block truncate text-xs text-muted-foreground">{member.email || member.user.email}</span>
+                        </span>
+                      </span>
+                      <span className="hidden min-w-0 md:block">
+                        <span className="block truncate text-sm capitalize">{planName(member)}</span>
+                        <span className="block text-xs text-muted-foreground">Ends {formatDate(member.endDate)}</span>
+                      </span>
+                      <Status active={member.isActive} />
+                      <span className="hidden text-sm tabular-nums md:block">{member.checkIns.length}</span>
+                      <ChevronRight className="hidden h-4 w-4 text-muted-foreground md:block" />
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
           </div>
+        </div>
 
-          {/* Member Details */}
-          {selectedMember && (
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
+        <Sheet open={selectedMember !== null} onOpenChange={(open) => !open && setSelectedMember(null)}>
+          <SheetContent className="w-full overflow-y-auto p-6 sm:max-w-md">
+            {selectedMember && (
+              <>
+                <SheetHeader className="mb-6 space-y-3 p-0 text-left">
+                  <Avatar member={selectedMember} className="h-16 w-16 text-base" />
                   <div>
-                    <CardTitle>{selectedMember.user.name}</CardTitle>
-                    <CardDescription>Member details and activity</CardDescription>
+                    <SheetTitle className="flex items-center gap-2">
+                      {fullName(selectedMember)}
+                      {selectedMember.membership?.isVIP && <VipTag />}
+                    </SheetTitle>
+                    <SheetDescription className="break-all">{selectedMember.email || selectedMember.user.email}</SheetDescription>
                   </div>
-                  <Button variant="outline" onClick={() => setSelectedMember(null)}>
-                    Close
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Personal Info */}
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <h3 className="font-semibold mb-2">Contact Information</h3>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex items-center gap-2">
-                        <Mail className="w-4 h-4 text-muted-foreground" />
-                        {selectedMember.user.email}
-                      </div>
-                      {selectedMember.user.phone && (
-                        <div className="flex items-center gap-2">
-                          <Phone className="w-4 h-4 text-muted-foreground" />
-                          {selectedMember.user.phone}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-2">Emergency Contact</h3>
-                    <div className="space-y-2 text-sm">
-                      {selectedMember.emergencyContact && (
-                        <div>{selectedMember.emergencyContact}</div>
-                      )}
-                      {selectedMember.emergencyPhone && (
-                        <div>{selectedMember.emergencyPhone}</div>
-                      )}
-                      {!selectedMember.emergencyContact && !selectedMember.emergencyPhone && (
-                        <span className="text-muted-foreground">Not provided</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                  <Status active={selectedMember.isActive} />
+                </SheetHeader>
 
                 {selectedMember.medicalConditions && (
-                  <div>
-                    <h3 className="font-semibold mb-2">Medical Conditions</h3>
-                    <p className="text-sm text-muted-foreground">{selectedMember.medicalConditions}</p>
+                  <div className="mb-6 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+                    <p className="font-medium">Medical conditions</p>
+                    <p className="mt-1">{selectedMember.medicalConditions}</p>
                   </div>
                 )}
 
-                {selectedMember.trainerName && (
-                  <div>
-                    <h3 className="font-semibold mb-2">Assigned Trainer</h3>
-                    <p className="text-sm">{selectedMember.trainerName}</p>
-                  </div>
+                <Block title="Membership">
+                  <dl>
+                    <Detail label="Plan" value={planName(selectedMember).replace(/\b\w/g, (c) => c.toUpperCase())} />
+                    <Detail label="Started" value={formatDate(selectedMember.startDate)} />
+                    <Detail label="Ends" value={formatDate(selectedMember.endDate)} />
+                    <Detail label="Trainer" value={selectedMember.trainerName} />
+                  </dl>
+                </Block>
+
+                <Block title="Contact">
+                  <dl>
+                    <Detail label="Phone" value={selectedMember.cellPhone || selectedMember.user.phone} />
+                    <Detail label="Emergency contact" value={selectedMember.emergencyContactName} />
+                    <Detail label="Emergency phone" value={selectedMember.emergencyContactPhone} />
+                  </dl>
+                </Block>
+
+                {(selectedMember.sourcePromotion || selectedMember.involvementType || selectedMember.referredByMember) && (
+                  <Block title="Marketing">
+                    <dl>
+                      <Detail label="Source" value={selectedMember.sourcePromotion?.name} />
+                      <Detail label="Involvement" value={selectedMember.involvementType?.name} />
+                      <Detail
+                        label="Referred by"
+                        value={selectedMember.referredByMember &&
+                          `${selectedMember.referredByMember.firstName} ${selectedMember.referredByMember.lastName} (${selectedMember.referredByMember.user.email})`}
+                      />
+                    </dl>
+                  </Block>
                 )}
 
-                {/* Check-in History */}
-                <div>
-                  <h3 className="font-semibold mb-3">Check-in History ({selectedMember.checkIns.length})</h3>
+                {selectedMember.notes && (
+                  <Block title="Notes">
+                    <p className="whitespace-pre-wrap text-sm">{selectedMember.notes}</p>
+                  </Block>
+                )}
+
+                <Block title={`Check-ins (${selectedMember.checkIns.length})`}>
                   {selectedMember.checkIns.length === 0 ? (
                     <p className="text-sm text-muted-foreground">No check-ins recorded</p>
                   ) : (
-                    <div className="space-y-2">
-                      {selectedMember.checkIns.map(checkIn => (
-                        <div key={checkIn.id} className="flex items-center justify-between p-3 bg-muted rounded-lg text-sm">
-                          <div className="flex items-center gap-3">
-                            <Clock className="w-4 h-4 text-muted-foreground" />
-                            <div>
-                              <div className="font-medium">
-                                {new Date(checkIn.checkInTime).toLocaleString()}
-                              </div>
-                              <div className="flex items-center gap-1 text-muted-foreground">
-                                <MapPin className="w-3 h-3" />
-                                {checkIn.location === 'main' ? 'Main Gym' : 'Fort George'}
-                              </div>
-                            </div>
+                    <ul className="divide-y">
+                      {selectedMember.checkIns.map((checkIn) => (
+                        <li key={checkIn.id} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                          <div>
+                            <p>{formatDate(checkIn.checkInTime, 'd MMM yyyy, p')}</p>
+                            <p className="text-xs text-muted-foreground">{checkIn.location === 'main' ? 'Main Gym' : 'Fort George'}</p>
                           </div>
-                          <Badge variant={checkIn.checkOutTime ? 'secondary' : 'default'}>
-                            {checkIn.checkOutTime ? 'Completed' : 'Active'}
-                          </Badge>
-                        </div>
+                          <span className="text-xs text-muted-foreground">{checkIn.checkOutTime ? 'Completed' : 'Active'}</span>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   )}
-                </div>
+                </Block>
 
-                {/* Smoothie Orders */}
-                <div>
-                  <h3 className="font-semibold mb-3">Smoothie Orders ({selectedMember.smoothieOrders.length})</h3>
+                <Block title={`Smoothie orders (${selectedMember.smoothieOrders.length})`}>
                   {selectedMember.smoothieOrders.length === 0 ? (
                     <p className="text-sm text-muted-foreground">No orders placed</p>
                   ) : (
-                    <div className="space-y-2">
-                      {selectedMember.smoothieOrders.map(order => (
-                        <div key={order.id} className="flex items-center justify-between p-3 bg-muted rounded-lg text-sm">
-                          <div className="flex items-center gap-3">
-                            <Coffee className="w-4 h-4 text-muted-foreground" />
-                            <div>
-                              <div className="font-medium">{order.recipeName}</div>
-                              <div className="text-muted-foreground">
-                                Qty: {order.quantity} • ${order.price}
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                {new Date(order.orderDate).toLocaleString()}
-                              </div>
-                            </div>
+                    <ul className="divide-y">
+                      {selectedMember.smoothieOrders.map((order) => (
+                        <li key={order.id} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                          <div className="min-w-0">
+                            <p>{order.recipeName}</p>
+                            <p className="text-xs text-muted-foreground">
+                              Qty {order.quantity} · ${order.price} · {formatDate(order.orderDate, 'd MMM yyyy, p')}
+                            </p>
                           </div>
-                          <Badge variant={
-                            order.status === 'COMPLETED' ? 'default' :
-                            order.status === 'PENDING' ? 'secondary' :
-                            'outline'
-                          }>
-                            {order.status}
-                          </Badge>
-                        </div>
+                          <span className="text-xs capitalize text-muted-foreground">{order.status.toLowerCase()}</span>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
+                </Block>
+              </>
+            )}
+          </SheetContent>
+        </Sheet>
       </SidebarInset>
     </SidebarProvider>
   )

@@ -44,7 +44,7 @@ export interface FdrDashboardHeaderProps {
 }
 
 export function FdrDashboardHeader({
-  placeholder = "Search pages, products, recipes, sales, customers...",
+  placeholder = "Search pages, products, recipes, sales, members...",
   useGlobalSearch = false,
   showSidebarTrigger = false,
   apiTypes,

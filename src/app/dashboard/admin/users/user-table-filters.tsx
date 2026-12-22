@@ -5,7 +5,7 @@ import type { UserFilters, UserPlan, UserRole, UserStatus } from '@/types/user-t
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
-const ROLES: UserRole[] = ['ADMIN', 'FRONT_DESK', 'INVENTORY', 'CUSTOMER']
+const ROLES: UserRole[] = ['ADMIN', 'FRONT_DESK', 'INVENTORY']
 const PLANS: UserPlan[] = ['Basic', 'Team', 'Enterprise']
 const STATUSES: UserStatus[] = ['Active', 'Pending', 'Suspended', 'Inactive']
 

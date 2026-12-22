@@ -19,7 +19,7 @@ export type GlobalSearchEntityType =
   | "product"
   | "recipe"
   | "sale"
-  | "customer"
+  | "member"
   | "page"
 
 export interface DashboardGlobalSearchProps {
@@ -36,7 +36,7 @@ export interface DashboardGlobalSearchProps {
 export function DashboardGlobalSearch({
   context,
   className,
-  placeholder = "Search pages, products, recipes, sales, customers...",
+  placeholder = "Search pages, products, recipes, sales, members...",
   apiTypes,
   limit = 10,
   collapsedWidth = 350,
@@ -143,11 +143,11 @@ export function DashboardGlobalSearch({
               : "/dashboard/admin/burn-box/sales",
           )
           break
-        case "customer":
+        case "member":
           router.push(
             isFrontDesk
-              ? `/dashboard/front-desk-role/customers?customerId=${result.id}`
-              : `/dashboard/front-desk-role/customers?customerId=${result.id}`,
+              ? `/dashboard/front-desk-role/memberships?memberId=${result.id}`
+              : `/dashboard/admin/members?memberId=${result.id}`,
           )
           break
         default:
@@ -169,7 +169,7 @@ export function DashboardGlobalSearch({
           return <Beer className="w-4 h-4 text-neutral-500" />
         case "sale":
           return <ShoppingCart className="w-4 h-4 text-neutral-500" />
-        case "customer":
+        case "member":
           return <Box className="w-4 h-4 text-neutral-500" />
         case "page":
           return <LayoutGrid className="w-4 h-4 text-neutral-500" />
@@ -198,10 +198,10 @@ export function DashboardGlobalSearch({
               Sale
             </span>
           )
-        case "customer":
+        case "member":
           return (
             <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-purple-500/20 text-purple-400">
-              Customer
+              Member
             </span>
           )
         case "page":

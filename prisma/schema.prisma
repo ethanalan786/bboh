@@ -15,7 +15,7 @@ model User {
   email                   String                 @unique
   password                String?
   name                    String?
-  role                    Role                   @default(FRONT_DESK)
+  role                    Role?
   image                   String?
   phone                   String?
   address                 String?
@@ -43,7 +43,6 @@ enum Role {
   ADMIN
   FRONT_DESK
   INVENTORY
-  CUSTOMER
 }
 
 model EmployeeInvite {
@@ -52,7 +51,7 @@ model EmployeeInvite {
   token       String   @unique
   invitedBy   String   @db.ObjectId
   invitedByUser User?  @relation("InvitedBy", fields: [invitedBy], references: [id])
-  role        Role     @default(FRONT_DESK)
+  role        Role?
   name        String?
   status      InviteStatus @default(PENDING)
   expiresAt   DateTime

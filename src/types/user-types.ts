@@ -1,4 +1,4 @@
-export type UserRole = 'ADMIN' | 'FRONT_DESK' | 'INVENTORY' | 'CUSTOMER'
+export type UserRole = 'ADMIN' | 'FRONT_DESK' | 'INVENTORY'
 export type UserPlan = 'Basic' | 'Team' | 'Enterprise'
 export type UserStatus = 'Active' | 'Pending' | 'Suspended' | 'Inactive'
 export type UserBilling = 'Auto Debit' | 'Manual' | 'Credit Card'
