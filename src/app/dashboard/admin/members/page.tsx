@@ -10,8 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Users, Mail, Phone, Calendar, Clock, MapPin, Coffee, Search } from 'lucide-react'
+
+import { Users, Mail, Phone, Calendar, Clock, MapPin, Coffee, Search, User } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 
 interface Member {
@@ -21,6 +21,7 @@ interface Member {
     email: string
     name: string | null
     phone: string | null
+    image: string | null
   }
   membership: {
     id: string
@@ -193,102 +194,79 @@ export default function AdminMembersPage() {
             </div>
           </div>
 
-          {/* Members Table */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Member List</CardTitle>
-              <CardDescription>All gym members with their memberships and activity</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {filteredMembers.length === 0 ? (
-                <div className="text-center py-8">
-                  <Users className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">
-                    {members.length === 0 ? 'No members found' : 'No members match your search'}
-                  </p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Member</TableHead>
-                        <TableHead>Membership</TableHead>
-                        <TableHead>Duration</TableHead>
-                        <TableHead>Check-ins</TableHead>
-                        <TableHead>Orders</TableHead>
-                        <TableHead>Status</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredMembers.map(member => (
-                        <TableRow 
-                          key={member.id} 
-                          className="cursor-pointer hover:bg-muted/50"
-                          onClick={() => setSelectedMember(member)}
-                        >
-                          <TableCell>
-                            <div className="space-y-1">
-                              <div className="font-medium">{member.user.name || 'N/A'}</div>
-                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <Mail className="w-3 h-3" />
-                                {member.user.email}
-                              </div>
-                              {member.user.phone && (
-                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                  <Phone className="w-3 h-3" />
-                                  {member.user.phone}
-                                </div>
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="space-y-1">
-                              <div className="font-medium text-sm">
-                                {member.membership.membershipType.replace(/_/g, ' ')}
-                              </div>
-                              {member.membership.isVIP && (
-                                <Badge variant="secondary" className="text-xs">VIP</Badge>
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="space-y-1 text-sm">
-                              <div className="flex items-center gap-1 text-muted-foreground">
-                                <Calendar className="w-3 h-3" />
-                                {new Date(member.startDate).toLocaleDateString()}
-                              </div>
-                              <div className="flex items-center gap-1 text-muted-foreground">
-                                <Calendar className="w-3 h-3" />
-                                {new Date(member.endDate).toLocaleDateString()}
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-1">
-                              <Clock className="w-4 h-4 text-muted-foreground" />
-                              <span className="font-medium">{member.checkIns.length}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-1">
-                              <Coffee className="w-4 h-4 text-muted-foreground" />
-                              <span className="font-medium">{member.smoothieOrders.length}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant={member.isActive ? 'default' : 'secondary'}>
-                              {member.isActive ? 'Active' : 'Inactive'}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          {/* Members Cards */}
+          <div>
+            <h2 className="text-lg font-semibold mb-4">Member List</h2>
+            {filteredMembers.length === 0 ? (
+              <div className="text-center py-8">
+                <Users className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">
+                  {members.length === 0 ? 'No members found' : 'No members match your search'}
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filteredMembers.map(member => (
+                  <Card
+                    key={member.id}
+                    className="cursor-pointer hover:shadow-md transition-shadow"
+                    onClick={() => setSelectedMember(member)}
+                  >
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start gap-3">
+                        <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center overflow-hidden flex-shrink-0">
+                          {member.user.image ? (
+                            <img
+                              src={member.user.image}
+                              alt={member.user.name || 'Member'}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <User className="h-6 w-6 text-muted-foreground" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <CardTitle className="text-base truncate">{member.user.name || 'N/A'}</CardTitle>
+                          <CardDescription className="text-xs truncate">{member.user.email}</CardDescription>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <Badge variant={member.isActive ? 'default' : 'secondary'} className="text-xs">
+                          {member.isActive ? 'Active' : 'Inactive'}
+                        </Badge>
+                        {member.membership.isVIP && (
+                          <Badge variant="secondary" className="text-xs">VIP</Badge>
+                        )}
+                      </div>
+                      <div className="space-y-1 text-sm">
+                        <div className="font-medium">
+                          {member.membership.membershipType.replace(/_/g, ' ')}
+                        </div>
+                        <div className="flex items-center gap-1 text-muted-foreground text-xs">
+                          <Calendar className="w-3 h-3" />
+                          {new Date(member.startDate).toLocaleDateString()} - {new Date(member.endDate).toLocaleDateString()}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between pt-2 border-t">
+                        <div className="flex items-center gap-1 text-sm">
+                          <Clock className="w-4 h-4 text-muted-foreground" />
+                          <span className="font-medium">{member.checkIns.length}</span>
+                          <span className="text-muted-foreground text-xs">check-ins</span>
+                        </div>
+                        <div className="flex items-center gap-1 text-sm">
+                          <Coffee className="w-4 h-4 text-muted-foreground" />
+                          <span className="font-medium">{member.smoothieOrders.length}</span>
+                          <span className="text-muted-foreground text-xs">orders</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Member Details */}
           {selectedMember && (

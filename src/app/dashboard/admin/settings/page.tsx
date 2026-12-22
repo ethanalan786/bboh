@@ -93,6 +93,28 @@ interface ProductCategory {
   isActive: boolean
 }
 
+interface SourcePromotion {
+  id: string
+  name: string
+  description: string | null
+  isActive: boolean
+}
+
+interface InvolvementType {
+  id: string
+  name: string
+  description: string | null
+  isActive: boolean
+}
+
+interface SalesRepresentative {
+  id: string
+  name: string
+  email: string | null
+  phone: string | null
+  isActive: boolean
+}
+
 function SectionHeader({ label, description }: { label: string; description: string }) {
   return (
     <div className="pb-4 border-b border-white/[0.06]">
@@ -156,6 +178,15 @@ export default function SettingsPage() {
   const [productCategories, setProductCategories] = useState<ProductCategory[]>([])
   const [showAddProductCategory, setShowAddProductCategory] = useState(false)
   const [newProductCategory, setNewProductCategory] = useState({ name: '', description: '' })
+  const [sourcePromotions, setSourcePromotions] = useState<SourcePromotion[]>([])
+  const [showAddSourcePromotion, setShowAddSourcePromotion] = useState(false)
+  const [newSourcePromotion, setNewSourcePromotion] = useState({ name: '', description: '' })
+  const [involvementTypes, setInvolvementTypes] = useState<InvolvementType[]>([])
+  const [showAddInvolvementType, setShowAddInvolvementType] = useState(false)
+  const [newInvolvementType, setNewInvolvementType] = useState({ name: '', description: '' })
+  const [salesRepresentatives, setSalesRepresentatives] = useState<SalesRepresentative[]>([])
+  const [showAddSalesRepresentative, setShowAddSalesRepresentative] = useState(false)
+  const [newSalesRepresentative, setNewSalesRepresentative] = useState({ name: '', email: '', phone: '' })
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/auth/login')
@@ -941,28 +972,4 @@ liters = 1 × GALLON_TO_LITER = 3.785 L`}
             </section>
 
             {/* Bottom save */}
-            <div className="pt-4 border-t border-white/[0.06] flex items-center justify-end gap-3 pb-10">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={fetchSettings}
-                className="h-8 px-4 text-xs text-white/40 hover:text-white hover:bg-white/[0.06]"
-              >
-                Discard
-              </Button>
-              <Button
-                size="sm"
-                onClick={handleSave}
-                disabled={isSaving}
-                className="h-8 px-5 text-xs bg-white text-black hover:bg-white/90 font-semibold"
-              >
-                {isSaving ? 'Saving…' : 'Save Changes'}
-              </Button>
-            </div>
-
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
-    </div>
-  )
-}
+           

@@ -442,6 +442,7 @@ model BurnBoxSale {
   ingredientCost      Float
   profit              Float
   profitMargin        Float
+  discountPercent     Float    @default(0)
   ingredientsDeducted Json // Store array of ingredients deducted
   userId              String   @db.ObjectId
   userName            String
@@ -575,6 +576,37 @@ enum ReportStatus {
 }
 
 // Membership Models
+
+model SourcePromotion {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  members     Member[]
+}
+
+model InvolvementType {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  members     Member[]
+}
+
+model SalesRepresentative {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique
+  email       String?
+  phone       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 model Membership {
   id                    String              @id @default(auto()) @map("_id") @db.ObjectId
   membershipType        MembershipType
@@ -614,23 +646,56 @@ enum MembershipSubtype {
 }
 
 model Member {
-  id                String          @id @default(auto()) @map("_id") @db.ObjectId
-  userId            String          @unique @db.ObjectId
-  user              User            @relation(fields: [userId], references: [id])
-  membershipId      String          @db.ObjectId
-  membership        Membership      @relation(fields: [membershipId], references: [id])
-  startDate         DateTime
-  endDate           DateTime
-  isActive          Boolean         @default(true)
-  emergencyContact  String?
-  emergencyPhone    String?
-  medicalConditions String?
-  trainerName       String?
-  notes             String?
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
-  checkIns          CheckIn[]
-  smoothieOrders    SmoothieOrder[]
+  id                    String              @id @default(auto()) @map("_id") @db.ObjectId
+  userId                String              @unique @db.ObjectId
+  user                  User                @relation(fields: [userId], references: [id])
+  membershipId          String              @db.ObjectId
+  membership            Membership          @relation(fields: [membershipId], references: [id])
+  startDate             DateTime
+  endDate               DateTime
+  isActive              Boolean             @default(true)
+  // Details
+  firstName             String
+  lastName              String
+  dateOfBirth           DateTime?
+  gender                String?
+  keyFoBOrToken         String?
+  portraitPhoto          String?
+  // Contact
+  email                 String
+  cellPhone             String?
+  workPhone             String?
+  club                  String?
+  tags                  String[]            @default([])
+  // Address
+  street                String?
+  city                  String?
+  postalCode            String?
+  suburb                String?
+  // Marketing
+  sourcePromotionId     String?             @db.ObjectId
+  sourcePromotion       SourcePromotion?    @relation(fields: [sourcePromotionId], references: [id])
+  referredByMemberId    String?             @db.ObjectId
+  referredByMember      Member?             @relation("MemberReferrals", fields: [referredByMemberId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  referralMembers       Member[]            @relation("MemberReferrals")
+  // Additional Details
+  trainerName           String?
+  joiningDate           DateTime
+  occupation            String?
+  organization           String?
+  involvementTypeId     String?             @db.ObjectId
+  involvementType       InvolvementType?    @relation(fields: [involvementTypeId], references: [id])
+  // Emergency Contact
+  emergencyContactName  String?
+  emergencyContactRelationship String?
+  emergencyContactPhone String?
+  emergencyContactEmail String?
+  medicalConditions     String?
+  notes                 String?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  checkIns              CheckIn[]
+  smoothieOrders        SmoothieOrder[]
 }
 
 model MembershipInvite {
@@ -652,7 +717,7 @@ model MembershipInvite {
 model CheckIn {
   id              String      @id @default(auto()) @map("_id") @db.ObjectId
   memberId        String      @db.ObjectId
-  member          Member      @relation(fields: [memberId], references: [id])
+  member          Member      @relation(fields: [memberId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   checkInTime     DateTime    @default(now())
   checkOutTime    DateTime?
   location        String      @default("main") // "main" or "fort_george"
@@ -664,7 +729,7 @@ model CheckIn {
 model SmoothieOrder {
   id              String      @id @default(auto()) @map("_id") @db.ObjectId
   memberId        String      @db.ObjectId
-  member          Member      @relation(fields: [memberId], references: [id])
+  member          Member      @relation(fields: [memberId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   recipeId        String      @db.ObjectId
   recipeName      String
   quantity        Int         @default(1)

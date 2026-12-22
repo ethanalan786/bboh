@@ -19,9 +19,9 @@ export async function PUT(
 
     const { id: saleId } = await params;
     const body = await request.json();
-    const { quantity, unitPrice } = body;
+    const { quantity, unitPrice, discountPercent } = body;
 
-    console.log('[Edit Burn Box Sale] Request:', { saleId, quantity, unitPrice });
+    console.log('[Edit Burn Box Sale] Request:', { saleId, quantity, unitPrice, discountPercent });
 
     if (!saleId) {
       return NextResponse.json({ error: 'Sale ID is required' }, { status: 400 });
@@ -44,9 +44,13 @@ export async function PUT(
     // Calculate new values
     const newQuantity = quantity !== undefined ? quantity : sale.quantity;
     const newUnitPrice = unitPrice !== undefined ? unitPrice : sale.unitPrice;
-    const newTotalPrice = newQuantity * newUnitPrice;
+    const newDiscountPercent = discountPercent !== undefined ? discountPercent : (sale.discountPercent || 0);
+    
+    const baseTotal = newQuantity * newUnitPrice;
+    const discountAmount = baseTotal * (newDiscountPercent / 100);
+    const newTotalPrice = baseTotal - discountAmount;
 
-    console.log('[Edit Burn Box Sale] Calculated values:', { newQuantity, newUnitPrice, newTotalPrice });
+    console.log('[Edit Burn Box Sale] Calculated values:', { newQuantity, newUnitPrice, newDiscountPercent, baseTotal, discountAmount, newTotalPrice });
 
     // For burn box sales, we keep the original ingredient cost and recalculate profit
     const newProfit = newTotalPrice - sale.ingredientCost;
@@ -60,6 +64,7 @@ export async function PUT(
       data: {
         ...(quantity !== undefined && { quantity: newQuantity }),
         ...(unitPrice !== undefined && { unitPrice: newUnitPrice }),
+        ...(discountPercent !== undefined && { discountPercent: newDiscountPercent }),
         totalPrice: newTotalPrice,
         profit: newProfit,
         profitMargin: newProfitMargin,

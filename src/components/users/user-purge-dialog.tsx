@@ -22,6 +22,8 @@ interface UserActivity {
   reportBookmarks: number
   feedback: number
   customerSales: number
+  clockRecords: number
+  employeeInvites: number
 }
 
 interface UserPurgeDialogProps {

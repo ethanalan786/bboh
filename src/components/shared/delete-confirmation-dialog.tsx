@@ -33,7 +33,7 @@ export function DeleteConfirmationDialog({
   const [confirmationText, setConfirmationText] = useState("")
   const [error, setError] = useState("")
 
-  const isConfirmed = confirmationText === itemName
+  const isConfirmed = confirmationText.trim().toLowerCase() === itemName.trim().toLowerCase()
 
   const handleConfirm = () => {
     if (isConfirmed) {
@@ -71,7 +71,7 @@ export function DeleteConfirmationDialog({
                 setConfirmationText(e.target.value)
                 setError("")
               }}
-              placeholder={`Type ${itemName}...`}
+              placeholder={`Type ${itemName} (case-insensitive)...`}
               className={error ? "border-red-500" : ""}
             />
             {error && <p className="text-sm text-red-500">{error}</p>}

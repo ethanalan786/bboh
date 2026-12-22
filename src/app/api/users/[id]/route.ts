@@ -30,6 +30,8 @@ export async function DELETE(
             auditLogs: true,
             reportBookmarks: true,
             feedback: true,
+            clockRecords: true,
+            employeeInvites: true,
           }
         }
       }
@@ -50,7 +52,9 @@ export async function DELETE(
       user._count.customerSales +
       user._count.auditLogs +
       user._count.reportBookmarks +
-      user._count.feedback
+      user._count.feedback +
+      user._count.clockRecords +
+      user._count.employeeInvites
 
     if (activityCount === 0) {
       // No related records — safe to delete permanently
@@ -83,6 +87,8 @@ export async function DELETE(
       await prisma.auditLog.deleteMany({ where: { userId: id } })
       await prisma.reportBookmark.deleteMany({ where: { userId: id } })
       await prisma.feedback.deleteMany({ where: { userId: id } })
+      await prisma.clockRecord.deleteMany({ where: { userId: id } })
+      await prisma.employeeInvite.deleteMany({ where: { invitedBy: id } })
       await prisma.user.delete({ where: { id } })
 
       return NextResponse.json({
