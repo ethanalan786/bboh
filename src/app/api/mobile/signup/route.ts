@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
         city,
         state,
         zipCode,
-        role: 'CUSTOMER'
+        role: 'MEMBER'
       }
     });
 

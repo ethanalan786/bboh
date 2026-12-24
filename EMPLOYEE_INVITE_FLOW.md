@@ -17,7 +17,7 @@ The user invite system allows admins to send invite emails to new users (includi
   }
   ```
   - `email` (required): User's email address
-  - `role` (optional): One of `ADMIN`, `FRONT_DESK`, `INVENTORY`, `CUSTOMER`. Defaults to `FRONT_DESK`
+  - `role` (optional): One of `ADMIN`, `FRONT_DESK`, `INVENTORY`, `MEMBER`. Defaults to `FRONT_DESK`
   - `name` (optional): User's name (can be set during account setup if not provided)
 - **Response**:
   ```json
@@ -125,7 +125,7 @@ Add this step in the http://localhost:3000/dashboard/admin/users new tab just li
   - `ADMIN` → `/dashboard/admin`
   - `FRONT_DESK` → `/dashboard/front-desk-role`
   - `INVENTORY` → `/dashboard/front-desk-role`
-  - `CUSTOMER` → `/dashboard/front-desk-role`
+  - `MEMBER` → `/member-portal`
 
 ### 6. User Dashboard
 - Users are redirected to their role-specific dashboard based on their assigned role
@@ -162,7 +162,7 @@ enum Role {
   ADMIN
   FRONT_DESK
   INVENTORY
-  CUSTOMER
+  MEMBER
 }
 ```
 
@@ -173,7 +173,7 @@ enum Role {
 3. **Email verification**: User must enter the same email that was invited
 4. **One-time use**: Once accepted, the invite cannot be used again
 5. **Role-based access**: Only admins can send invites
-6. **Role validation**: Only valid roles (ADMIN, FRONT_DESK, INVENTORY, CUSTOMER) can be assigned
+6. **Role validation**: Only valid roles (ADMIN, FRONT_DESK, INVENTORY, MEMBER) can be assigned
 7. **Password requirements**: Minimum 6 characters
 8. **Auth middleware**: Users are redirected to their role-specific dashboard
 9. **Manual revocation**: Admins can manually revoke pending invites
@@ -192,7 +192,7 @@ enum Role {
    - Click "Employee Invites" tab
    - Click "Send Invite" button
    - Enter test email: `test.user@example.com`
-   - Select role (e.g., ADMIN, FRONT_DESK, INVENTORY, or CUSTOMER)
+   - Select role (e.g., ADMIN, FRONT_DESK, INVENTORY, or MEMBER)
    - Click "Send Invite"
    - Copy the invite link
 
@@ -211,7 +211,7 @@ enum Role {
      - ADMIN → `/dashboard/admin`
      - FRONT_DESK → `/dashboard/front-desk-role`
      - INVENTORY → `/dashboard/front-desk-role`
-     - CUSTOMER → `/dashboard/front-desk-role`
+     - MEMBER → `/member-portal`
 
 ### API Testing via cURL
 
@@ -288,7 +288,7 @@ enum Role {
 
 ## Next Steps
 
-The invite system now supports all user roles (ADMIN, FRONT_DESK, INVENTORY, CUSTOMER). When ready to expand:
+The invite system now supports all user roles (ADMIN, FRONT_DESK, INVENTORY, MEMBER). When ready to expand:
 1. Design role-specific dashboards with appropriate features
 2. Create role-based navigation and permissions
 3. Implement role-specific reports and data access

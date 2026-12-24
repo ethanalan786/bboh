@@ -355,6 +355,20 @@ export default function Page() {
               Request access
             </a>
           </p>
+
+          {/* Member login link */}
+          <p className="mt-2 text-xs dark:text-[#5F675C] text-center" style={{ color: '#666' }}>
+            Are you a member?{' '}
+            <a
+              href="/auth/member-login"
+              className="dark:text-[#526F1F] dark:hover:text-[#668E2B] font-medium transition"
+              style={{ color: '#9DBD61' }}
+              onMouseEnter={(e) => e.currentTarget.style.color = '#b5d475'}
+              onMouseLeave={(e) => e.currentTarget.style.color = '#9DBD61'}
+            >
+              Sign in to Member Portal
+            </a>
+          </p>
         </div>
       </div>
     </div>

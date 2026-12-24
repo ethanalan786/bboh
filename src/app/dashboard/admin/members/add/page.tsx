@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { format, parse } from 'date-fns'
-import { ArrowLeft, Calendar as CalendarIcon, Camera, Check, Plus, X } from 'lucide-react'
+import { ArrowLeft, Calendar as CalendarIcon, Camera, Check, Plus, X, Shield } from 'lucide-react'
 import { AppSidebar } from '@/components/app-sidebar'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
@@ -120,7 +120,8 @@ export default function AddMemberPage() {
     emergencyContactPhone: '',
     emergencyContactEmail: '',
     medicalConditions: '',
-    membershipId: ''
+    membershipId: '',
+    hasPortalAccess: false
   })
 
   // Debounced email check
@@ -162,7 +163,7 @@ export default function AddMemberPage() {
   const setField = <K extends keyof typeof formData>(key: K, value: (typeof formData)[K]) =>
     setFormData((prev) => ({ ...prev, [key]: value }))
 
-  type TextKey = Exclude<keyof typeof formData, 'dateOfBirth' | 'joiningDate'>
+  type TextKey = Exclude<keyof typeof formData, 'dateOfBirth' | 'joiningDate' | 'hasPortalAccess'>
 
   // Shared props for text inputs and textareas
   const bind = (key: TextKey) => ({
@@ -238,7 +239,7 @@ export default function AddMemberPage() {
       const response = await fetch('/api/members', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, tags, portraitPhoto })
+        body: JSON.stringify({ ...formData, tags, portraitPhoto, hasPortalAccess: formData.hasPortalAccess })
       })
 
       if (response.ok) {
@@ -570,6 +571,23 @@ export default function AddMemberPage() {
                   </Field>
                   <Field label="Key fob or token" htmlFor="keyFoBOrToken" className="sm:col-span-6">
                     <Input {...bind('keyFoBOrToken')} className={CONTROL} />
+                  </Field>
+                  <Field label="Portal Access" htmlFor="hasPortalAccess" className="sm:col-span-6">
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        id="hasPortalAccess"
+                        checked={formData.hasPortalAccess}
+                        onChange={(e) => setField('hasPortalAccess', e.target.checked)}
+                        className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                      />
+                      <label htmlFor="hasPortalAccess" className="text-sm">
+                        <span className="font-medium">Enable member portal access</span>
+                        <p className="text-muted-foreground">
+                          Members with portal access can log in to view their check-ins, smoothie orders, and membership status.
+                        </p>
+                      </label>
+                    </div>
                   </Field>
                   <Field label="Tags" htmlFor="newTag" className="sm:col-span-6">
                     <div className="flex gap-2">

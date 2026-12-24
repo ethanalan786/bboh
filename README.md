@@ -252,7 +252,7 @@ npm run dev
 
 The application uses MongoDB with the following main models:
 
-- **User** - User accounts with roles (ADMIN, FRONT_DESK, INVENTORY, CUSTOMER), contact information, and profile settings
+- **User** - User accounts with roles (ADMIN, FRONT_DESK, INVENTORY, MEMBER), contact information, and profile settings
 - **Product** - Inventory items with categories (BURN_BOX, APPAREL), cost breakdown, pricing, stock levels, and images
 - **Sale** - Sales transactions linked to products, customers, payment methods, and employees
 - **BurnBoxSale** - Specialized sales records for Burn Box recipe-based products

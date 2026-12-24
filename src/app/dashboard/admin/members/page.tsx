@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
-import { ChevronRight, Plus, Search } from 'lucide-react'
+import { ChevronRight, Plus, Search, ShoppingCart, Loader2 } from 'lucide-react'
 import { AppSidebar } from '@/components/app-sidebar'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
@@ -12,6 +12,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 
 interface Member {
@@ -65,6 +68,28 @@ interface Member {
     orderDate: string
     status: string
   }[]
+}
+
+interface Recipe {
+  id: string
+  name: string
+  sku: string
+  sellingPrice: number
+  description: string | null
+}
+
+interface Product {
+  id: string
+  name: string
+  sku: string
+  sellingPrice: number | null
+  stock: number
+}
+
+interface PaymentMethod {
+  id: string
+  name: string
+  isActive: boolean
 }
 
 const FILTERS = ['all', 'active', 'inactive'] as const
@@ -131,6 +156,17 @@ export default function AdminMembersPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
   const [selectedMember, setSelectedMember] = useState<Member | null>(null)
+  
+  // Sale dialog state
+  const [isSaleDialogOpen, setIsSaleDialogOpen] = useState(false)
+  const [products, setProducts] = useState<Product[]>([])
+  const [recipes, setRecipes] = useState<Recipe[]>([])
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([])
+  const [saleItems, setSaleItems] = useState<{ productId: string; quantity: number; unitPrice: number; lineTotal: number; type: 'product' | 'recipe'; name: string }[]>([])
+  const [selectedItem, setSelectedItem] = useState('')
+  const [itemQuantity, setItemQuantity] = useState(1)
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('')
+  const [isRecordingSale, setIsRecordingSale] = useState(false)
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -154,6 +190,30 @@ export default function AdminMembersPage() {
     fetchMembers()
   }, [])
 
+  useEffect(() => {
+    const fetchSaleItems = async () => {
+      try {
+        const [productsRes, recipesRes, paymentRes] = await Promise.all([
+          fetch('/api/products'),
+          fetch('/api/recipes/public'),
+          fetch('/api/payment-methods')
+        ])
+        if (productsRes.ok) {
+          const data = await productsRes.json()
+          setProducts(data.products || [])
+        }
+        if (recipesRes.ok) setRecipes(await recipesRes.json())
+        if (paymentRes.ok) {
+          const data = await paymentRes.json()
+          setPaymentMethods(data.paymentMethods || [])
+        }
+      } catch (error) {
+        console.error('Error fetching sale items:', error)
+      }
+    }
+    fetchSaleItems()
+  }, [])
+
   const query = searchQuery.trim().toLowerCase()
   const filteredMembers = members.filter((member) => {
     if (filter !== 'all' && member.isActive !== (filter === 'active')) return false
@@ -173,6 +233,117 @@ export default function AdminMembersPage() {
     { label: 'Check-ins', value: members.reduce((sum, m) => sum + m.checkIns.length, 0) },
     { label: 'Smoothie orders', value: members.reduce((sum, m) => sum + m.smoothieOrders.length, 0) },
   ]
+
+  const handleAddSaleItem = () => {
+    if (!selectedItem || itemQuantity < 1) return
+
+    const product = products.find(p => p.id === selectedItem)
+    const recipe = recipes.find(r => r.id === selectedItem)
+
+    if (!product && !recipe) return
+
+    const item = product || recipe
+    const price = product?.sellingPrice || recipe?.sellingPrice || 0
+
+    setSaleItems([
+      ...saleItems,
+      {
+        productId: selectedItem,
+        quantity: itemQuantity,
+        unitPrice: price,
+        lineTotal: price * itemQuantity,
+        type: product ? 'product' : 'recipe',
+        name: item.name
+      }
+    ])
+    setSelectedItem('')
+    setItemQuantity(1)
+  }
+
+  const handleRemoveSaleItem = (index: number) => {
+    setSaleItems(saleItems.filter((_, i) => i !== index))
+  }
+
+  const handleRecordSale = async () => {
+    if (!selectedMember || saleItems.length === 0) return
+
+    setIsRecordingSale(true)
+    try {
+      // Separate products and smoothies
+      const productItems = saleItems.filter(item => item.type === 'product')
+      const smoothieItems = saleItems.filter(item => item.type === 'recipe')
+
+      const promises = []
+
+      // Record product sales
+      if (productItems.length > 0) {
+        promises.push(
+          fetch('/api/sales', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              items: productItems.map(item => ({
+                productId: item.productId,
+                quantity: item.quantity,
+                unitPrice: item.unitPrice,
+                lineTotal: item.lineTotal
+              })),
+              customerId: selectedMember.user.id,
+              paymentMethodId: selectedPaymentMethod || null,
+              totalAmount: productItems.reduce((sum, item) => sum + item.lineTotal, 0)
+            })
+          })
+        )
+      }
+
+      // Record smoothie orders
+      for (const smoothie of smoothieItems) {
+        promises.push(
+          fetch('/api/members/smoothie-orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              recipeId: smoothie.productId,
+              recipeName: smoothie.name,
+              quantity: smoothie.quantity,
+              price: smoothie.lineTotal,
+              memberId: selectedMember.id
+            })
+          })
+        )
+      }
+
+      const results = await Promise.all(promises)
+      const allSuccess = results.every(r => r.ok)
+
+      if (allSuccess) {
+        alert('Sale recorded successfully!')
+        setIsSaleDialogOpen(false)
+        setSaleItems([])
+        setSelectedPaymentMethod('')
+        // Refresh members to show updated data
+        const membersRes = await fetch('/api/members')
+        if (membersRes.ok) setMembers(await membersRes.json())
+      } else {
+        const errors = await Promise.all(
+          results.filter(r => !r.ok).map(async r => {
+            try {
+              const err = await r.json()
+              return err.error || 'Failed'
+            } catch {
+              return 'Failed'
+            }
+          })
+        )
+        alert(errors.join(', ') || 'Failed to record sale')
+      }
+    } catch (error) {
+      console.error('Error recording sale:', error)
+      alert('Failed to record sale')
+    } finally {
+      setIsRecordingSale(false)
+    }
+  }
 
   if (status === "loading" || isLoading) {
     return (
@@ -333,14 +504,42 @@ export default function AdminMembersPage() {
                     <Detail label="Started" value={formatDate(selectedMember.startDate)} />
                     <Detail label="Ends" value={formatDate(selectedMember.endDate)} />
                     <Detail label="Trainer" value={selectedMember.trainerName} />
+                    <Detail label="Key FOB/Token" value={selectedMember.keyFoBOrToken} />
+                  </dl>
+                </Block>
+
+                <Block title="Personal Details">
+                  <dl>
+                    <Detail label="Date of birth" value={selectedMember.dateOfBirth ? formatDate(selectedMember.dateOfBirth) : undefined} />
+                    <Detail label="Gender" value={selectedMember.gender} />
+                    <Detail label="Occupation" value={selectedMember.occupation} />
+                    <Detail label="Organization" value={selectedMember.organization} />
                   </dl>
                 </Block>
 
                 <Block title="Contact">
                   <dl>
-                    <Detail label="Phone" value={selectedMember.cellPhone || selectedMember.user.phone} />
-                    <Detail label="Emergency contact" value={selectedMember.emergencyContactName} />
-                    <Detail label="Emergency phone" value={selectedMember.emergencyContactPhone} />
+                    <Detail label="Cell phone" value={selectedMember.cellPhone || selectedMember.user.phone} />
+                    <Detail label="Work phone" value={selectedMember.workPhone} />
+                    <Detail label="Club" value={selectedMember.club} />
+                  </dl>
+                </Block>
+
+                <Block title="Address">
+                  <dl>
+                    <Detail label="Street" value={selectedMember.street} />
+                    <Detail label="City" value={selectedMember.city} />
+                    <Detail label="Suburb" value={selectedMember.suburb} />
+                    <Detail label="Postal code" value={selectedMember.postalCode} />
+                  </dl>
+                </Block>
+
+                <Block title="Emergency Contact">
+                  <dl>
+                    <Detail label="Contact name" value={selectedMember.emergencyContactName} />
+                    <Detail label="Relationship" value={selectedMember.emergencyContactRelationship} />
+                    <Detail label="Phone" value={selectedMember.emergencyContactPhone} />
+                    <Detail label="Email" value={selectedMember.emergencyContactEmail} />
                   </dl>
                 </Block>
 
@@ -401,6 +600,129 @@ export default function AdminMembersPage() {
                     </ul>
                   )}
                 </Block>
+
+                <div className="pt-4">
+                  <Dialog open={isSaleDialogOpen} onOpenChange={(open) => {
+                    setIsSaleDialogOpen(open)
+                    if (!open) {
+                      setSaleItems([])
+                      setSelectedItem('')
+                      setItemQuantity(1)
+                      setSelectedPaymentMethod('')
+                    }
+                  }}>
+                    <DialogTrigger asChild>
+                      <Button className="w-full">
+                        <ShoppingCart className="mr-2 h-4 w-4" />
+                        Record Sale
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>Record Sale for {fullName(selectedMember)}</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>Add Item</Label>
+                            <Select value={selectedItem} onValueChange={setSelectedItem}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select product or smoothie" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Products</div>
+                                {products.map(product => (
+                                  <SelectItem key={product.id} value={product.id}>
+                                    {product.name} - ${product.sellingPrice} (Stock: {product.stock})
+                                  </SelectItem>
+                                ))}
+                                <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Smoothies</div>
+                                {recipes.map(recipe => (
+                                  <SelectItem key={recipe.id} value={recipe.id}>
+                                    {recipe.name} - ${recipe.sellingPrice}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label>Quantity</Label>
+                            <Input
+                              type="number"
+                              min="1"
+                              value={itemQuantity}
+                              onChange={(e) => setItemQuantity(parseInt(e.target.value) || 1)}
+                            />
+                          </div>
+                        </div>
+                        <Button onClick={handleAddSaleItem} disabled={!selectedItem} className="w-full">
+                          Add to Order
+                        </Button>
+
+                        {saleItems.some(item => item.type === 'product') && (
+                          <div>
+                            <Label>Payment Method (for products)</Label>
+                            <Select value={selectedPaymentMethod} onValueChange={setSelectedPaymentMethod}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select payment method" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {paymentMethods.map(pm => (
+                                  <SelectItem key={pm.id} value={pm.id}>
+                                    {pm.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        )}
+
+                        {saleItems.length > 0 && (
+                          <div className="border rounded-lg p-4 space-y-2">
+                            <h3 className="font-semibold">Order Items</h3>
+                            {saleItems.map((item, index) => (
+                              <div key={index} className="flex items-center justify-between gap-2 text-sm">
+                                <div className="flex-1">
+                                  <span className="font-medium">{item.name}</span>
+                                  <span className="text-muted-foreground ml-2">
+                                    Qty: {item.quantity} × ${item.unitPrice}
+                                  </span>
+                                </div>
+                                <span className="font-medium">${item.lineTotal.toFixed(2)}</span>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleRemoveSaleItem(index)}
+                                >
+                                  Remove
+                                </Button>
+                              </div>
+                            ))}
+                            <div className="pt-2 border-t flex justify-between font-semibold">
+                              <span>Total</span>
+                              <span>${saleItems.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2)}</span>
+                            </div>
+                          </div>
+                        )}
+
+                        <Button
+                          onClick={handleRecordSale}
+                          disabled={saleItems.length === 0 || isRecordingSale || (saleItems.some(item => item.type === 'product') && !selectedPaymentMethod)}
+                          className="w-full"
+                        >
+                          {isRecordingSale ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Recording...
+                            </>
+                          ) : (
+                            'Record Sale'
+                          )}
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </div>
               </>
             )}
           </SheetContent>

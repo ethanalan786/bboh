@@ -58,8 +58,8 @@ const getRoleLabel = (role: string): string => {
       return 'Front Desk'
     case 'INVENTORY':
       return 'Inventory'
-    case 'CUSTOMER':
-      return 'Customer'
+    case 'MEMBER':
+      return 'Member'
     default:
       return role
   }
@@ -69,7 +69,7 @@ const ROLE_ICONS: Record<UserRole, ReactNode> = {
   ADMIN: <Shield className='size-4 text-purple-600 dark:text-purple-400' />,
   FRONT_DESK: <Users className='size-4 text-blue-600 dark:text-blue-400' />,
   INVENTORY: <Package className='size-4 text-green-600 dark:text-green-400' />,
-  CUSTOMER: <ShoppingBag className='size-4 text-orange-600 dark:text-orange-400' />
+  MEMBER: <ShoppingBag className='size-4 text-orange-600 dark:text-orange-400' />
 }
 
 const STATUS_STYLES: Record<UserStatus, string> = {

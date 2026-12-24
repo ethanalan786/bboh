@@ -5,7 +5,7 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('Starting employee attendance seed...')
 
-  // Get existing employees (non-CUSTOMER roles)
+  // Get existing employees (non-MEMBER roles)
   const employees = await prisma.user.findMany({
     where: {
       role: {

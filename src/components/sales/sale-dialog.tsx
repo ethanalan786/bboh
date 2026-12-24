@@ -34,8 +34,11 @@ interface SaleFormData {
   recipeId: string
   recipeName: string
   quantity: number
+  customerType: 'member' | 'walk-in'
   customerId?: string
   customerName?: string
+  customerEmail?: string
+  customerPhone?: string
   paymentMethod?: string
   notes?: string
 }
@@ -45,11 +48,15 @@ export function SaleDialog({ open, onOpenChange, onSubmit, isLoading, availableR
     recipeId: "",
     recipeName: "",
     quantity: 1,
+    customerType: "walk-in",
     customerId: undefined,
     customerName: "",
+    customerEmail: "",
+    customerPhone: "",
     paymentMethod: "",
     notes: "",
   })
+  const [members, setMembers] = useState<any[]>([])
 
   const [errors, setErrors] = useState<Record<string, string>>({})
 
@@ -59,14 +66,30 @@ export function SaleDialog({ open, onOpenChange, onSubmit, isLoading, availableR
         recipeId: "",
         recipeName: "",
         quantity: 1,
+        customerType: "walk-in",
         customerId: undefined,
         customerName: "",
+        customerEmail: "",
+        customerPhone: "",
         paymentMethod: "",
         notes: "",
       })
       setErrors({})
+      fetchMembers()
     }
   }, [open])
+
+  const fetchMembers = async () => {
+    try {
+      const response = await fetch('/api/members')
+      if (response.ok) {
+        const data = await response.json()
+        setMembers(data)
+      }
+    } catch (error) {
+      console.error('Error fetching members:', error)
+    }
+  }
 
   const handleRecipeChange = (recipeId: string) => {
     const recipe = availableRecipes.find(r => r.id === recipeId)
@@ -104,6 +127,12 @@ export function SaleDialog({ open, onOpenChange, onSubmit, isLoading, availableR
 
     if (!formData.recipeId) newErrors.recipeId = "Recipe is required"
     if (formData.quantity <= 0) newErrors.quantity = "Quantity must be positive"
+
+    if (formData.customerType === 'walk-in') {
+      if (!formData.customerEmail && !formData.customerPhone) {
+        newErrors.contact = "Email or phone number is required for walk-in customers"
+      }
+    }
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -167,33 +196,105 @@ export function SaleDialog({ open, onOpenChange, onSubmit, isLoading, availableR
             {errors.quantity && <p className="text-sm text-red-500">{errors.quantity}</p>}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="customerName">Customer Name</Label>
-              <Input
-                id="customerName"
-                value={formData.customerName}
-                onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                placeholder="Optional"
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="customerType">Customer Type *</Label>
+            <Select
+              value={formData.customerType}
+              onValueChange={(value) => setFormData({ ...formData, customerType: value as 'member' | 'walk-in', customerId: undefined, customerName: '' })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="member">Member</SelectItem>
+                <SelectItem value="walk-in">Walk-in Customer</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
+          {formData.customerType === 'member' ? (
             <div className="space-y-2">
-              <Label htmlFor="paymentMethod">Payment Method</Label>
-              <Select 
-                value={formData.paymentMethod} 
-                onValueChange={(value) => setFormData({ ...formData, paymentMethod: value })}
+              <Label htmlFor="customerId">Select Member *</Label>
+              <Select
+                value={formData.customerId}
+                onValueChange={(value) => {
+                  const member = members.find(m => m.id === value)
+                  setFormData({
+                    ...formData,
+                    customerId: value,
+                    customerName: member ? `${member.firstName} ${member.lastName}` : '',
+                    customerEmail: member ? member.email : '',
+                    customerPhone: member ? member.cellPhone : ''
+                  })
+                }}
               >
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder="Select a member" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Cash">Cash</SelectItem>
-                  <SelectItem value="Card">Card</SelectItem>
-                  <SelectItem value="Other">Other</SelectItem>
+                  {members.map((member) => (
+                    <SelectItem key={member.id} value={member.id}>
+                      {member.firstName} {member.lastName} ({member.email})
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="customerName">Customer Name</Label>
+                <Input
+                  id="customerName"
+                  value={formData.customerName}
+                  onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
+                  placeholder="Optional"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="customerEmail">Email Address *</Label>
+                  <Input
+                    id="customerEmail"
+                    type="email"
+                    value={formData.customerEmail}
+                    onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
+                    placeholder="name@example.com"
+                    className={errors.contact ? "border-red-500" : ""}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="customerPhone">Phone Number *</Label>
+                  <Input
+                    id="customerPhone"
+                    type="tel"
+                    value={formData.customerPhone}
+                    onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
+                    placeholder="+1 (555) 000-0000"
+                    className={errors.contact ? "border-red-500" : ""}
+                  />
+                </div>
+              </div>
+              {errors.contact && <p className="text-sm text-red-500">{errors.contact}</p>}
+              <p className="text-xs text-muted-foreground">Enter either email or phone (or both) to send invoice</p>
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label htmlFor="paymentMethod">Payment Method</Label>
+            <Select
+              value={formData.paymentMethod}
+              onValueChange={(value) => setFormData({ ...formData, paymentMethod: value })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Cash">Cash</SelectItem>
+                <SelectItem value="Card">Card</SelectItem>
+                <SelectItem value="Other">Other</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">

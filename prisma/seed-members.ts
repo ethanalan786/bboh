@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
@@ -415,36 +416,48 @@ async function main() {
 
   for (const data of memberData) {
     try {
-      // Check if user with this email already exists
-      const existingUser = await prisma.user.findUnique({
+      // Check if member with this email already exists
+      const existingMember = await prisma.member.findFirst({
         where: { email: data.email }
       })
 
-      if (existingUser) {
-        console.log(`User with email ${data.email} already exists, skipping...`)
+      if (existingMember) {
+        console.log(`Member with email ${data.email} already exists, skipping...`)
         continue
       }
 
-      // Create user
-      const user = await prisma.user.create({
-        data: {
-          email: data.email,
-          name: `${data.firstName} ${data.lastName}`,
-          phone: data.cellPhone,
-          image: data.portraitPhoto,
-          role: 'CUSTOMER',
-          isActive: true
-        }
-      })
+      // Determine if this member should have portal access
+      // First 4 members with portal access, last 4 without for demonstration
+      const index = memberData.indexOf(data)
+      const hasPortalAccess = index < 4
+      let userId: string | undefined = undefined
+
+      if (hasPortalAccess) {
+        // Create user account for portal access with a default password
+        const hashedPassword = await bcrypt.hash('password123', 10)
+        const user = await prisma.user.create({
+          data: {
+            email: data.email,
+            name: `${data.firstName} ${data.lastName}`,
+            phone: data.cellPhone,
+            image: data.portraitPhoto,
+            password: hashedPassword,
+            role: 'MEMBER',
+            isActive: true
+          }
+        })
+        userId = user.id
+      }
 
       // Create member
       await prisma.member.create({
         data: {
-          userId: user.id,
+          userId,
           membershipId: data.membershipId,
           startDate: data.startDate,
           endDate: data.endDate,
           isActive: true,
+          hasPortalAccess,
           firstName: data.firstName,
           lastName: data.lastName,
           dateOfBirth: data.dateOfBirth,
@@ -476,7 +489,7 @@ async function main() {
         }
       })
 
-      console.log(`Created member: ${data.firstName} ${data.lastName}`)
+      console.log(`Created member: ${data.firstName} ${data.lastName} (Portal Access: ${hasPortalAccess}${hasPortalAccess ? ', Password: password123' : ''})`)
     } catch (error) {
       console.error(`Error creating member ${data.firstName} ${data.lastName}:`, error)
     }

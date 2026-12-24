@@ -7,14 +7,36 @@ export async function middleware(req: NextRequest) {
   const isAuth = !!token
   const isAuthPage = req.nextUrl.pathname.startsWith('/auth') ||
                      req.nextUrl.pathname.startsWith('/forgotpassword')
+  const isMemberLoginPage = req.nextUrl.pathname === '/auth/member-login'
   const isDashboardPage = req.nextUrl.pathname.startsWith('/dashboard')
   const isHomePage = req.nextUrl.pathname === '/'
   const isAdminPage = req.nextUrl.pathname.startsWith('/dashboard/admin')
   const isFrontDeskPage = req.nextUrl.pathname.startsWith('/dashboard/front-desk-role')
   const isEmployeePage = req.nextUrl.pathname.startsWith('/dashboard/employee')
+  const isMemberPortal = req.nextUrl.pathname.startsWith('/member-portal')
 
-  // Redirect authenticated users away from auth pages to dashboard
+  // Member portal requires MEMBER role authentication
+  if (isMemberPortal) {
+    if (!isAuth) {
+      // Redirect to member login if not authenticated
+      return NextResponse.redirect(new URL('/auth/member-login', req.url))
+    }
+    // If authenticated but not a MEMBER, redirect to appropriate dashboard
+    const userRole = token?.role as string
+    if (userRole !== 'MEMBER') {
+      if (userRole === 'ADMIN') {
+        return NextResponse.redirect(new URL('/dashboard/admin', req.url))
+      }
+      return NextResponse.redirect(new URL('/dashboard/front-desk-role', req.url))
+    }
+  }
+
+  // Redirect authenticated users away from auth pages
+  // Member login page redirects to member portal, other auth pages to dashboard
   if (isAuth && isAuthPage) {
+    if (isMemberLoginPage) {
+      return NextResponse.redirect(new URL('/member-portal', req.url))
+    }
     return NextResponse.redirect(new URL('/dashboard', req.url))
   }
 

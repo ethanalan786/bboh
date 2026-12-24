@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
 
     if (existingUser) {
       // Update existing user
-      if (existingUser.role !== 'CUSTOMER') {
+      if (existingUser.role !== 'MEMBER') {
         return NextResponse.json({ error: 'This email is already associated with a staff account' }, { status: 400 })
       }
       
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
           name,
           password: hashedPassword,
           phone,
-          role: 'CUSTOMER',
+          role: 'MEMBER',
           isActive: true
         }
       })

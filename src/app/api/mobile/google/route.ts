@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
           name: name || email.split('@')[0],
           image: picture,
           googleId,
-          role: 'CUSTOMER'
+          role: 'MEMBER'
         }
       });
     }

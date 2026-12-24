@@ -41,7 +41,7 @@ const ROLE_LABELS: Record<string, string> = {
     ADMIN: 'Admin',
     FRONT_DESK: 'Front desk',
     INVENTORY: 'Inventory',
-    CUSTOMER: 'Customer',
+    MEMBER: 'Member',
 }
 
 // Local YYYY-MM-DD (toISOString shifts the day for users ahead of/behind UTC)

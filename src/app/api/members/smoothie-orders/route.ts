@@ -45,16 +45,25 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json()
-    const { recipeId, recipeName, quantity = 1, price, notes } = body
+    const { recipeId, recipeName, quantity = 1, price, notes, memberId } = body
 
     if (!recipeId || !recipeName || !price) {
       return NextResponse.json({ error: 'Recipe ID, name, and price are required' }, { status: 400 })
     }
 
-    // Find member record for the user
-    const member = await prisma.member.findUnique({
-      where: { userId: session.user.id }
-    })
+    let member
+
+    // If memberId is provided (admin recording for member), use that
+    if (memberId && session.user.role === 'ADMIN') {
+      member = await prisma.member.findUnique({
+        where: { id: memberId }
+      })
+    } else {
+      // Otherwise, find member record for the logged-in user
+      member = await prisma.member.findUnique({
+        where: { userId: session.user.id }
+      })
+    }
 
     if (!member) {
       return NextResponse.json({ error: 'Member not found' }, { status: 404 })

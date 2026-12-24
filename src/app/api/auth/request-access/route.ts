@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate role
-    const validRoles = ['FRONT_DESK', 'INVENTORY', 'CUSTOMER']
+    const validRoles = ['FRONT_DESK', 'INVENTORY', 'MEMBER']
     if (!validRoles.includes(role)) {
       return NextResponse.json(
         { error: 'Invalid role selected' },
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     const roleNames: Record<string, string> = {
       'FRONT_DESK': 'Front Desk',
       'INVENTORY': 'Inventory Manager',
-      'CUSTOMER': 'Customer'
+      'MEMBER': 'Member'
     }
 
     // Create email transporter

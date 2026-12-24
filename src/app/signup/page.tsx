@@ -270,8 +270,8 @@ export default function Page() {
                       <option value="INVENTORY" className="bg-[#1a1a1a] text-white">
                         Inventory Manager
                       </option>
-                      <option value="CUSTOMER" className="bg-[#1a1a1a] text-white">
-                        Customer
+                      <option value="MEMBER" className="bg-[#1a1a1a] text-white">
+                        Member
                       </option>
                     </select>
                     {roleError && (

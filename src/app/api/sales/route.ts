@@ -195,6 +195,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid items data' }, { status: 400 })
     }
 
+    // Filter out recipe items - only process actual products
+    const validItems = []
+    for (const item of items) {
+      try {
+        const product = await prisma.product.findUnique({ where: { id: item.productId } })
+        if (product) {
+          validItems.push(item)
+        }
+      } catch (e) {
+        // If product doesn't exist, skip it (might be a recipe)
+        continue
+      }
+    }
+
+    if (validItems.length === 0) {
+      return NextResponse.json({ error: 'No valid products found in items' }, { status: 400 })
+    }
+
     // Validate customerId if provided
     if (customerId) {
       const customer = await prisma.user.findUnique({
@@ -227,7 +245,7 @@ export async function POST(request: Request) {
     const sales = []
     const auditLogs = []
 
-    for (const item of items) {
+    for (const item of validItems) {
       // Get product details
       const product = await prisma.product.findUnique({
         where: { id: item.productId }
@@ -331,11 +349,13 @@ export async function POST(request: Request) {
       auditLogs.push(auditLog)
     }
 
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       sales,
       auditLogs,
       orderId,
+      processedItems: validItems.length,
+      skippedItems: items.length - validItems.length,
       message: 'Sale recorded successfully'
     })
   } catch (error) {

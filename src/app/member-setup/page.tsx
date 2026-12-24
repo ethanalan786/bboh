@@ -89,7 +89,7 @@ function MemberSetupContent() {
       const data = await response.json()
 
       if (response.ok) {
-        router.push('/auth/login?setup=success')
+        router.push('/auth/member-login?setup=success')
       } else {
         setError(data.error || 'Failed to complete setup')
       }

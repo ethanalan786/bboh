@@ -20,6 +20,7 @@ export async function GET(request: Request) {
         startDate: true,
         endDate: true,
         isActive: true,
+        hasPortalAccess: true,
         // Details
         firstName: true,
         lastName: true,
@@ -175,7 +176,9 @@ export async function POST(request: Request) {
       medicalConditions,
       notes,
       // Membership
-      membershipId
+      membershipId,
+      // Portal access
+      hasPortalAccess
     } = body
 
     // Validate required fields
@@ -223,31 +226,40 @@ export async function POST(request: Request) {
       )
     }
 
-    // Create or update user (members don't need a user role)
-    let user
-    if (existingUser) {
-      // Update existing user with new info
-      user = await prisma.user.update({
-        where: { id: existingUser.id },
-        data: {
-          name: `${firstName} ${lastName}`,
-          phone: cellPhone,
-          image: portraitPhoto,
-          isActive: true
-        }
-      })
-    } else {
-      // Create new user without a role (members don't need login access)
-      user = await prisma.user.create({
-        data: {
-          email,
-          name: `${firstName} ${lastName}`,
-          phone: cellPhone,
-          image: portraitPhoto,
-          isActive: true
-        }
-      })
+    // Handle user account creation based on hasPortalAccess
+    let userId: string | undefined = undefined
+
+    if (hasPortalAccess) {
+      // Create user account with MEMBER role for portal access
+      if (existingUser) {
+        // Update existing user to have MEMBER role
+        const user = await prisma.user.update({
+          where: { id: existingUser.id },
+          data: {
+            name: `${firstName} ${lastName}`,
+            phone: cellPhone,
+            image: portraitPhoto,
+            role: 'MEMBER',
+            isActive: true
+          }
+        })
+        userId = user.id
+      } else {
+        // Create new user with MEMBER role
+        const user = await prisma.user.create({
+          data: {
+            email,
+            name: `${firstName} ${lastName}`,
+            phone: cellPhone,
+            image: portraitPhoto,
+            role: 'MEMBER',
+            isActive: true
+          }
+        })
+        userId = user.id
+      }
     }
+    // If hasPortalAccess is false, userId remains undefined (no user account)
 
     // Get membership details to calculate end date
     const membership = await prisma.membership.findUnique({
@@ -269,11 +281,12 @@ export async function POST(request: Request) {
     // Create member
     const member = await prisma.member.create({
       data: {
-        userId: user.id,
+        userId,
         membershipId,
         startDate,
         endDate,
         isActive: true,
+        hasPortalAccess: hasPortalAccess || false,
         // Details
         firstName,
         lastName,
