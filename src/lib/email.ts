@@ -305,19 +305,7 @@ export async function sendClientInviteEmail(
           <!-- Logo -->
           <tr>
             <td align="center" style="padding:32px 24px 0;">
-              <img src="${process.env.NEXT_PUBLIC_APP_URL || ''}/logo.png" alt="Burn Box Logo" width="80" height="80" style="display:block;width:80px;height:80px;" />
-            </td>
-          </tr>
-
-          <!-- Text wordmark -->
-          <tr>
-            <td align="center" style="padding:32px 24px 0;">
-              <div style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:${BRAND.black};line-height:1.1;">
-                Burn <span style="color:${BRAND.green};">Box</span>
-              </div>
-              <div style="font-size:13px;letter-spacing:1.5px;color:${BRAND.textMuted};margin-top:4px;">
-                Operations Hub
-              </div>
+              <img src="${process.env.NEXT_PUBLIC_APP_URL || ''}/hlogo-light.svg" alt="Burn Box Logo" width="250" height="80" style="display:block;width:250px;height:80px;" />
             </td>
           </tr>
 
@@ -499,19 +487,7 @@ export async function sendMembershipInviteEmail(
           <!-- Logo -->
           <tr>
             <td align="center" style="padding:32px 24px 0;">
-              <img src="${process.env.NEXT_PUBLIC_APP_URL || ''}/logo.png" alt="Burn Box Logo" width="80" height="80" style="display:block;width:80px;height:80px;" />
-            </td>
-          </tr>
-
-          <!-- Text wordmark -->
-          <tr>
-            <td align="center" style="padding:32px 24px 0;">
-              <div style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:${BRAND.black};line-height:1.1;">
-                Burn <span style="color:${BRAND.green};">Box</span>
-              </div>
-              <div style="font-size:13px;letter-spacing:1.5px;color:${BRAND.textMuted};margin-top:4px;">
-                Operations Hub
-              </div>
+              <img src="${process.env.NEXT_PUBLIC_APP_URL || ''}/hlogo-light.svg" alt="Burn Box Logo" width="250" height="80" style="display:block;width:250px;height:80px;" />
             </td>
           </tr>
 
@@ -699,19 +675,7 @@ export async function sendMembershipNotificationEmail(
           <!-- Logo -->
           <tr>
             <td align="center" style="padding:32px 24px 0;">
-              <img src="${process.env.NEXT_PUBLIC_APP_URL || ''}/logo.png" alt="Burn Box Logo" width="80" height="80" style="display:block;width:80px;height:80px;" />
-            </td>
-          </tr>
-
-          <!-- Text wordmark -->
-          <tr>
-            <td align="center" style="padding:32px 24px 0;">
-              <div style="font-size:26px;font-weight:800;letter-spacing:-0.5px;color:${BRAND.black};line-height:1.1;">
-                Burn <span style="color:${BRAND.green};">Box</span>
-              </div>
-              <div style="font-size:13px;letter-spacing:1.5px;color:${BRAND.textMuted};margin-top:4px;">
-                Operations Hub
-              </div>
+              <img src="${process.env.NEXT_PUBLIC_APP_URL || ''}/hlogo-light.svg" alt="Burn Box Logo" width="250" height="80" style="display:block;width:250px;height:80px;" />
             </td>
           </tr>
 

@@ -14,7 +14,7 @@ import { useTheme } from 'next-themes'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { FormEvent, useEffect, useRef, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState, Suspense } from 'react'
 
 function GoogleIcon() {
   return (
@@ -27,11 +27,11 @@ function GoogleIcon() {
   )
 }
 
-export default function MemberLoginPage() {
+function MemberLoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const callbackUrl = searchParams.get('callbackUrl') || '/member-portal'
-  
+
   const { theme, systemTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -319,5 +319,13 @@ export default function MemberLoginPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function MemberLoginPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <MemberLoginForm />
+    </Suspense>
   )
 }

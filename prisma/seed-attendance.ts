@@ -6,11 +6,7 @@ async function main() {
   console.log('Starting attendance seed...')
 
   // Get existing members
-  const members = await prisma.member.findMany({
-    include: {
-      user: true
-    }
-  })
+  const members = await prisma.member.findMany()
 
   console.log(`Found ${members.length} members`)
 

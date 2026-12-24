@@ -19,9 +19,9 @@ export async function PUT(
 
     const { id } = await params;
     const body = await request.json();
-    const { reason, note } = body;
+    const { reason } = body;
 
-    console.log('[Edit Burn Box Adjustment] Request:', { id, reason, note });
+    console.log('[Edit Burn Box Adjustment] Request:', { id, reason });
 
     if (!id) {
       return NextResponse.json({ error: 'Adjustment ID is required' }, { status: 400 });
@@ -53,7 +53,6 @@ export async function PUT(
       where: { id },
       data: {
         reason: reason.trim(),
-        note: note ? note.trim() : null,
       },
     });
 
@@ -64,7 +63,6 @@ export async function PUT(
       adjustment: {
         id: updatedAdjustment.id,
         reason: updatedAdjustment.reason,
-        note: updatedAdjustment.note,
       },
     });
   } catch (error) {

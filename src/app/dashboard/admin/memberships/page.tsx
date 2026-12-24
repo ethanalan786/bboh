@@ -19,12 +19,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 interface Member {
   id: string
-  user: {
-    id: string
-    email: string
-    name: string | null
-    phone: string | null
-  }
+  firstName: string
+  lastName: string
+  email: string
+  cellPhone?: string | null
   startDate: string
   endDate: string
   isActive: boolean
@@ -300,9 +298,9 @@ export default function AdminMembershipsPage() {
                   <TableBody>
                     {selectedMembership.members.map(member => (
                       <TableRow key={member.id}>
-                        <TableCell>{member.user.name || 'N/A'}</TableCell>
-                        <TableCell>{member.user.email}</TableCell>
-                        <TableCell>{member.user.phone || 'N/A'}</TableCell>
+                        <TableCell>{`${member.firstName} ${member.lastName}`}</TableCell>
+                        <TableCell>{member.email}</TableCell>
+                        <TableCell>{member.cellPhone || 'N/A'}</TableCell>
                         <TableCell>{new Date(member.startDate).toLocaleDateString()}</TableCell>
                         <TableCell>{new Date(member.endDate).toLocaleDateString()}</TableCell>
                         <TableCell>

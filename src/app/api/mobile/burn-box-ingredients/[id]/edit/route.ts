@@ -53,7 +53,7 @@ export async function PUT(
     }
 
     // Parse minStock as number if provided
-    let minStockNum = null;
+    let minStockNum: number | undefined = undefined;
     if (minStock !== undefined && minStock !== null && minStock !== '') {
       minStockNum = parseInt(minStock);
       if (isNaN(minStockNum) || minStockNum < 0) {
@@ -70,7 +70,7 @@ export async function PUT(
         name: name.trim(),
         unit: unit.trim(),
         costPerUnit: costNum,
-        minStockLevel: minStockNum,
+        ...(minStockNum !== undefined && { minStockLevel: minStockNum }),
       },
     });
 

@@ -11,6 +11,7 @@ import {
     ShoppingCart,
     Package,
     Clock,
+    Timer,
     Edit,
     History,
     CircleHelp,
@@ -40,13 +41,14 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
     { icon: Home, label: "Front Desk", href: "/dashboard/front-desk-role", disabled: false },
+    { icon: ShoppingCart, label: "Record a Sale", href: "/dashboard/front-desk-role/record-sale", disabled: false },
+    { icon: Package, label: "Stock Availability", href: "/dashboard/front-desk-role/stock", disabled: false },
+    { icon: History, label: "Stock History", href: "/dashboard/front-desk-role/stock/history", disabled: false },
+    { icon: Clock, label: "My Recent Sales", href: "/dashboard/front-desk-role/sales", disabled: false },
+    { icon: Edit, label: "Adjustments", href: "/dashboard/front-desk-role/adjustments", disabled: false },
+    { icon: Timer, label: "Clock", href: "/dashboard/front-desk-role/clock", disabled: false },
+    { icon: CircleHelp, label: "Help & Guide", href: "/dashboard/front-desk-role/help", disabled: false },
     { icon: Users, label: "Memberships", href: "/dashboard/front-desk-role/memberships", disabled: false },
-    { icon: ShoppingCart, label: "Record a Sale", href: "/dashboard/front-desk-role/record-sale", disabled: true },
-    { icon: Package, label: "Stock Availability", href: "/dashboard/front-desk-role/stock", disabled: true },
-    { icon: History, label: "Stock History", href: "/dashboard/front-desk-role/stock/history", disabled: true },
-    { icon: Clock, label: "My Recent Sales", href: "/dashboard/front-desk-role/sales", disabled: true },
-    { icon: Edit, label: "Adjustments", href: "/dashboard/front-desk-role/adjustments", disabled: true },
-    { icon: CircleHelp, label: "Help & Guide", href: "/dashboard/front-desk-role/help", disabled: true },
 ];
 
 

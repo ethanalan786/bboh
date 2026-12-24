@@ -19,13 +19,7 @@ import { cn } from '@/lib/utils'
 
 interface Member {
   id: string
-  user: {
-    id: string
-    email: string
-    name: string | null
-    phone: string | null
-    image: string | null
-  }
+  userId?: string | null
   membership: {
     id: string
     membershipType: string
@@ -52,7 +46,7 @@ interface Member {
   referredByMember?: {
     firstName: string
     lastName: string
-    user: { email: string }
+    email: string
   }
   checkIns: {
     id: string
@@ -98,7 +92,7 @@ type Filter = (typeof FILTERS)[number]
 const COLUMNS = 'md:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_110px_90px_16px]'
 
 const fullName = (m: Member) =>
-  [m.firstName, m.lastName].filter(Boolean).join(' ') || m.user.name || 'Unnamed member'
+  [m.firstName, m.lastName].filter(Boolean).join(' ') || 'Unnamed member'
 
 const planName = (m: Member) =>
   m.membership?.membershipType.replace(/_/g, ' ').toLowerCase() ?? 'No plan'
@@ -107,7 +101,7 @@ const formatDate = (value: string, pattern = 'd MMM yyyy') =>
   value ? format(new Date(value), pattern) : '—'
 
 function Avatar({ member, className }: { member: Member; className?: string }) {
-  const photo = member.portraitPhoto || member.user.image
+  const photo = member.portraitPhoto
   const initials = fullName(member).split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()
 
   return (
@@ -217,7 +211,7 @@ export default function AdminMembersPage() {
   const query = searchQuery.trim().toLowerCase()
   const filteredMembers = members.filter((member) => {
     if (filter !== 'all' && member.isActive !== (filter === 'active')) return false
-    return [fullName(member), member.user.name, member.email, member.user.email, member.cellPhone, member.user.phone]
+    return [fullName(member), member.email, member.cellPhone]
       .some((value) => value?.toLowerCase().includes(query))
   })
 
@@ -253,7 +247,7 @@ export default function AdminMembersPage() {
         unitPrice: price,
         lineTotal: price * itemQuantity,
         type: product ? 'product' : 'recipe',
-        name: item.name
+        name: item?.name || ''
       }
     ])
     setSelectedItem('')
@@ -288,7 +282,7 @@ export default function AdminMembersPage() {
                 unitPrice: item.unitPrice,
                 lineTotal: item.lineTotal
               })),
-              customerId: selectedMember.user.id,
+              customerId: selectedMember.userId || null,
               paymentMethodId: selectedPaymentMethod || null,
               totalAmount: productItems.reduce((sum, item) => sum + item.lineTotal, 0)
             })
@@ -457,7 +451,7 @@ export default function AdminMembersPage() {
                             <span className="truncate">{fullName(member)}</span>
                             {member.membership?.isVIP && <VipTag />}
                           </span>
-                          <span className="block truncate text-xs text-muted-foreground">{member.email || member.user.email}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{member.email}</span>
                         </span>
                       </span>
                       <span className="hidden min-w-0 md:block">
@@ -486,7 +480,7 @@ export default function AdminMembersPage() {
                       {fullName(selectedMember)}
                       {selectedMember.membership?.isVIP && <VipTag />}
                     </SheetTitle>
-                    <SheetDescription className="break-all">{selectedMember.email || selectedMember.user.email}</SheetDescription>
+                    <SheetDescription className="break-all">{selectedMember.email}</SheetDescription>
                   </div>
                   <Status active={selectedMember.isActive} />
                 </SheetHeader>
@@ -503,43 +497,43 @@ export default function AdminMembersPage() {
                     <Detail label="Plan" value={planName(selectedMember).replace(/\b\w/g, (c) => c.toUpperCase())} />
                     <Detail label="Started" value={formatDate(selectedMember.startDate)} />
                     <Detail label="Ends" value={formatDate(selectedMember.endDate)} />
-                    <Detail label="Trainer" value={selectedMember.trainerName} />
-                    <Detail label="Key FOB/Token" value={selectedMember.keyFoBOrToken} />
+                    <Detail label="Trainer" value={(selectedMember as any).trainerName} />
+                    <Detail label="Key FOB/Token" value={(selectedMember as any).keyFoBOrToken} />
                   </dl>
                 </Block>
 
                 <Block title="Personal Details">
                   <dl>
-                    <Detail label="Date of birth" value={selectedMember.dateOfBirth ? formatDate(selectedMember.dateOfBirth) : undefined} />
-                    <Detail label="Gender" value={selectedMember.gender} />
-                    <Detail label="Occupation" value={selectedMember.occupation} />
-                    <Detail label="Organization" value={selectedMember.organization} />
+                    <Detail label="Date of birth" value={(selectedMember as any).dateOfBirth ? formatDate((selectedMember as any).dateOfBirth) : undefined} />
+                    <Detail label="Gender" value={(selectedMember as any).gender} />
+                    <Detail label="Occupation" value={(selectedMember as any).occupation} />
+                    <Detail label="Organization" value={(selectedMember as any).organization} />
                   </dl>
                 </Block>
 
                 <Block title="Contact">
                   <dl>
-                    <Detail label="Cell phone" value={selectedMember.cellPhone || selectedMember.user.phone} />
-                    <Detail label="Work phone" value={selectedMember.workPhone} />
-                    <Detail label="Club" value={selectedMember.club} />
+                    <Detail label="Cell phone" value={selectedMember.cellPhone} />
+                    <Detail label="Work phone" value={(selectedMember as any).workPhone} />
+                    <Detail label="Club" value={(selectedMember as any).club} />
                   </dl>
                 </Block>
 
                 <Block title="Address">
                   <dl>
-                    <Detail label="Street" value={selectedMember.street} />
-                    <Detail label="City" value={selectedMember.city} />
-                    <Detail label="Suburb" value={selectedMember.suburb} />
-                    <Detail label="Postal code" value={selectedMember.postalCode} />
+                    <Detail label="Street" value={(selectedMember as any).street} />
+                    <Detail label="City" value={(selectedMember as any).city} />
+                    <Detail label="Suburb" value={(selectedMember as any).suburb} />
+                    <Detail label="Postal code" value={(selectedMember as any).postalCode} />
                   </dl>
                 </Block>
 
                 <Block title="Emergency Contact">
                   <dl>
                     <Detail label="Contact name" value={selectedMember.emergencyContactName} />
-                    <Detail label="Relationship" value={selectedMember.emergencyContactRelationship} />
+                    <Detail label="Relationship" value={(selectedMember as any).emergencyContactRelationship} />
                     <Detail label="Phone" value={selectedMember.emergencyContactPhone} />
-                    <Detail label="Email" value={selectedMember.emergencyContactEmail} />
+                    <Detail label="Email" value={(selectedMember as any).emergencyContactEmail} />
                   </dl>
                 </Block>
 
@@ -551,7 +545,7 @@ export default function AdminMembersPage() {
                       <Detail
                         label="Referred by"
                         value={selectedMember.referredByMember &&
-                          `${selectedMember.referredByMember.firstName} ${selectedMember.referredByMember.lastName} (${selectedMember.referredByMember.user.email})`}
+                          `${selectedMember.referredByMember.firstName} ${selectedMember.referredByMember.lastName} (${selectedMember.referredByMember.email})`}
                       />
                     </dl>
                   </Block>
@@ -611,7 +605,7 @@ export default function AdminMembersPage() {
                       setSelectedPaymentMethod('')
                     }
                   }}>
-                    <DialogTrigger asChild>
+                    <DialogTrigger>
                       <Button className="w-full">
                         <ShoppingCart className="mr-2 h-4 w-4" />
                         Record Sale
@@ -627,7 +621,7 @@ export default function AdminMembersPage() {
                             <Label>Add Item</Label>
                             <Select value={selectedItem} onValueChange={setSelectedItem}>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select product or smoothie" />
+                                <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
                                 <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Products</div>
@@ -664,7 +658,7 @@ export default function AdminMembersPage() {
                             <Label>Payment Method (for products)</Label>
                             <Select value={selectedPaymentMethod} onValueChange={setSelectedPaymentMethod}>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select payment method" />
+                                <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
                                 {paymentMethods.map(pm => (

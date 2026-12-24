@@ -24,7 +24,6 @@ export async function POST(req: NextRequest) {
     const member = await prisma.member.findFirst({
       where: { email },
       include: {
-        user: true,
         membership: true
       }
     })
@@ -40,6 +39,9 @@ export async function POST(req: NextRequest) {
 
     // Check if member already has a user account
     if (member.userId) {
+      const user = await prisma.user.findUnique({
+        where: { id: member.userId }
+      })
       // User exists but hasPortalAccess is false - just enable it
       await prisma.member.update({
         where: { id: member.id },
@@ -47,9 +49,9 @@ export async function POST(req: NextRequest) {
       })
 
       // Update user role to MEMBER if needed
-      if (member.user && member.user.role !== 'MEMBER') {
+      if (user && user.role !== 'MEMBER') {
         await prisma.user.update({
-          where: { id: member.user.id },
+          where: { id: user.id },
           data: { role: 'MEMBER' }
         })
       }
@@ -86,15 +88,6 @@ export async function POST(req: NextRequest) {
       data: {
         userId: user.id,
         hasPortalAccess: true
-      },
-      include: {
-        user: {
-          select: {
-            id: true,
-            email: true,
-            name: true
-          }
-        }
       }
     })
 
@@ -107,7 +100,11 @@ export async function POST(req: NextRequest) {
         lastName: updatedMember.lastName,
         email: updatedMember.email,
         hasPortalAccess: true,
-        user: updatedMember.user
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name
+        }
       }
     })
   } catch (error) {

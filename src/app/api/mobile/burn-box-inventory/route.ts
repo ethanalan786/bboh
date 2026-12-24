@@ -74,8 +74,9 @@ export async function GET(request: NextRequest) {
 
           const usage = ingredientUsageMap.get(ingredientId);
           if (usage) {
+            const ingredient = ingredients.find(i => i.id === ingredientId);
             usage.totalUsed += recipeIngredient.quantity || 0;
-            usage.totalCost += (recipeIngredient.quantity || 0) * (recipeIngredient.costPerUnit || ingredient.costPerUnit || 0);
+            usage.totalCost += (recipeIngredient.quantity || 0) * (recipeIngredient.costPerUnit || ingredient?.costPerUnit || 0);
             usage.recipeCount += 1;
             if (new Date(recipe.updatedAt) > new Date(usage.lastUsed)) {
               usage.lastUsed = recipe.updatedAt;

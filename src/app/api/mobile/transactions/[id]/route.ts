@@ -27,9 +27,7 @@ export async function GET(
 
     // Get product info
     let product = null;
-    const productId = typeof stockHistory.productId === 'object' && stockHistory.productId?.$oid
-      ? stockHistory.productId.$oid
-      : stockHistory.productId;
+    const productId = stockHistory.productId;
 
     if (productId) {
       product = await prisma.product.findUnique({
@@ -40,9 +38,7 @@ export async function GET(
 
     // Get user info
     let user = null;
-    const userId = typeof stockHistory.userId === 'object' && stockHistory.userId?.$oid
-      ? stockHistory.userId.$oid
-      : stockHistory.userId;
+    const userId = stockHistory.userId;
 
     if (userId) {
       user = await prisma.user.findUnique({
@@ -65,9 +61,9 @@ export async function GET(
       productId: productId,
       productName: product?.name || 'Unknown Product',
       type,
-      quantity: stockHistory.newStock - stockHistory.previousStock,
-      before: stockHistory.previousStock,
-      after: stockHistory.newStock,
+      quantity: (stockHistory.newStock || 0) - (stockHistory.previousStock || 0),
+      before: stockHistory.previousStock || 0,
+      after: stockHistory.newStock || 0,
       sku: product?.sku || null,
       date: stockHistory.date?.toISOString() || new Date().toISOString(),
       by: user?.name || user?.email || 'Unknown',

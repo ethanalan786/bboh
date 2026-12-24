@@ -6,11 +6,7 @@ async function main() {
   console.log('Starting smoothie orders seed...')
 
   // Get existing members and recipes
-  const members = await prisma.member.findMany({
-    include: {
-      user: true
-    }
-  })
+  const members = await prisma.member.findMany()
 
   const recipes = await prisma.recipe.findMany()
 

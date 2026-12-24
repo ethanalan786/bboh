@@ -17,18 +17,7 @@ export async function GET(req: NextRequest) {
       where: { isActive: true },
       orderBy: { createdAt: 'desc' },
       include: {
-        members: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                email: true,
-                name: true,
-                phone: true,
-              }
-            }
-          }
-        },
+        members: true,
         _count: {
           select: { members: true }
         }

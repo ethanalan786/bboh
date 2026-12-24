@@ -22,14 +22,8 @@ export async function GET(request: Request) {
         lastName: true,
         email: true,
         cellPhone: true,
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            phone: true,
-          }
-        },
+        userId: true,
+        membershipId: true,
         membership: {
           select: {
             id: true,
@@ -45,12 +39,15 @@ export async function GET(request: Request) {
     })
 
     // Transform to match expected format
+    // Use userId as the customer ID for sales API compatibility if available
+    // Otherwise use member_id
     const customers = members.map(member => ({
-      id: member.id,
+      id: member.userId || member.id, // Use userId if available, otherwise member id
+      member_id: member.id, // Always keep member id for reference
+      has_user_account: !!member.userId, // Flag to indicate if member has user account
       name: `${member.firstName} ${member.lastName}`,
       email: member.email,
       phone: member.cellPhone,
-      userId: member.userId,
       membershipId: member.membershipId,
       membershipType: member.membership?.membershipType,
       isVIP: member.membership?.isVIP

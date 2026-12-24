@@ -19,18 +19,7 @@ export async function GET(
     const membership = await prisma.membership.findUnique({
       where: { id },
       include: {
-        members: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                email: true,
-                name: true,
-                phone: true,
-              }
-            }
-          }
-        }
+        members: true
       }
     })
 

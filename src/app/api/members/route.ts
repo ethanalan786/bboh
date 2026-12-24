@@ -8,65 +8,12 @@ export async function GET(request: Request) {
   try {
     const session = await getServerSession(authOptions)
 
-    if (!session || session.user.role !== 'ADMIN') {
+    if (!session || (session.user.role !== 'ADMIN' && session.user.role !== 'FRONT_DESK')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const members = await prisma.member.findMany({
-      select: {
-        id: true,
-        userId: true,
-        membershipId: true,
-        startDate: true,
-        endDate: true,
-        isActive: true,
-        hasPortalAccess: true,
-        // Details
-        firstName: true,
-        lastName: true,
-        dateOfBirth: true,
-        gender: true,
-        keyFoBOrToken: true,
-        portraitPhoto: true,
-        // Contact
-        email: true,
-        cellPhone: true,
-        workPhone: true,
-        club: true,
-        tags: true,
-        // Address
-        street: true,
-        city: true,
-        postalCode: true,
-        suburb: true,
-        // Marketing
-        sourcePromotionId: true,
-        referredByMemberId: true,
-        // Additional Details
-        trainerName: true,
-        joiningDate: true,
-        occupation: true,
-        organization: true,
-        involvementTypeId: true,
-        // Emergency Contact
-        emergencyContactName: true,
-        emergencyContactRelationship: true,
-        emergencyContactPhone: true,
-        emergencyContactEmail: true,
-        medicalConditions: true,
-        notes: true,
-        createdAt: true,
-        updatedAt: true,
-        // Relations
-        user: {
-          select: {
-            id: true,
-            email: true,
-            name: true,
-            phone: true,
-            image: true
-          }
-        },
+      include: {
         membership: {
           select: {
             id: true,
@@ -94,12 +41,7 @@ export async function GET(request: Request) {
             id: true,
             firstName: true,
             lastName: true,
-            user: {
-              select: {
-                name: true,
-                email: true
-              }
-            }
+            email: true
           }
         },
         checkIns: {
@@ -135,7 +77,7 @@ export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions)
 
-    if (!session || session.user.role !== 'ADMIN') {
+    if (!session || (session.user.role !== 'ADMIN' && session.user.role !== 'FRONT_DESK')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
@@ -322,15 +264,6 @@ export async function POST(request: Request) {
         notes
       },
       include: {
-        user: {
-          select: {
-            id: true,
-            email: true,
-            name: true,
-            phone: true,
-            image: true
-          }
-        },
         membership: {
           select: {
             id: true,
@@ -354,13 +287,10 @@ export async function POST(request: Request) {
           }
         },
         referredByMember: {
-          include: {
-            user: {
-              select: {
-                name: true,
-                email: true
-              }
-            }
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true
           }
         }
       }

@@ -213,11 +213,21 @@ export async function POST(request: Request) {
     const quantity = body.quantity as number
     const userId = body.userId as string
     const userName = body.userName as string
-    const customerId = body.customerId as string | null
+    let customerId = body.customerId as string | null
     const customerName = body.customerName as string | null
     const paymentMethodId = body.paymentMethodId as string | null
     const paymentMethod = body.paymentMethod as string | null
     const notes = body.notes as string | null
+
+    // If customerId is provided and it's a member ID (not user ID), convert to user ID
+    if (customerId) {
+      const member = await prisma.member.findUnique({
+        where: { id: customerId }
+      })
+      if (member && member.userId) {
+        customerId = member.userId
+      }
+    }
 
     // Get recipe details
     const recipe = await prisma.recipe.findUnique({

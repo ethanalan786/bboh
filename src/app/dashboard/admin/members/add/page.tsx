@@ -397,7 +397,7 @@ export default function AddMemberPage() {
                   <Field label="Gender" htmlFor="gender">
                     <Select value={formData.gender} onValueChange={(value) => setField('gender', value)}>
                       <SelectTrigger id="gender" className={CONTROL}>
-                        <SelectValue placeholder="Select" />
+                        <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="male">Male</SelectItem>
@@ -463,7 +463,7 @@ export default function AddMemberPage() {
                   <Field label="Source promotion" htmlFor="sourcePromotion">
                     <Select value={formData.sourcePromotionId} onValueChange={(value) => setField('sourcePromotionId', value)}>
                       <SelectTrigger id="sourcePromotion" className={CONTROL}>
-                        <SelectValue placeholder="Select" />
+                        <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {sourcePromotions.filter(p => p.isActive).map((promo) => (
@@ -535,7 +535,7 @@ export default function AddMemberPage() {
 
                   <Field label="Joining date" htmlFor="joiningDate" required>
                     <Popover>
-                      <PopoverTrigger asChild>
+                      <PopoverTrigger>
                         <Button id="joiningDate" type="button" variant="outline" className={cn(CONTROL, 'justify-start font-normal')}>
                           <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
                           {format(formData.joiningDate, 'PPP')}
@@ -546,7 +546,6 @@ export default function AddMemberPage() {
                           mode="single"
                           selected={formData.joiningDate}
                           onSelect={(date) => setField('joiningDate', date || new Date())}
-                          initialFocus
                         />
                       </PopoverContent>
                     </Popover>
@@ -554,7 +553,7 @@ export default function AddMemberPage() {
                   <Field label="Involvement type" htmlFor="involvementType">
                     <Select value={formData.involvementTypeId} onValueChange={(value) => setField('involvementTypeId', value)}>
                       <SelectTrigger id="involvementType" className={CONTROL}>
-                        <SelectValue placeholder="Select" />
+                        <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {involvementTypes.filter(t => t.isActive).map((type) => (

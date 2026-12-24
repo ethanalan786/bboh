@@ -6,11 +6,16 @@ import bcrypt from 'bcryptjs'
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { token, name, password, phone, emergencyContact, emergencyPhone, medicalConditions } = body
+    const { token, name, password, phone, emergencyContactName, emergencyContactPhone, medicalConditions } = body
 
     if (!token || !name || !password) {
       return NextResponse.json({ error: 'Token, name, and password are required' }, { status: 400 })
     }
+
+    // Split name into first and last name
+    const nameParts = name.trim().split(' ')
+    const firstName = nameParts[0] || ''
+    const lastName = nameParts.slice(1).join(' ') || ''
 
     // Find invite by token
     const invite = await prisma.membershipInvite.findUnique({
@@ -88,9 +93,13 @@ export async function POST(req: NextRequest) {
         membershipId: invite.membershipId,
         startDate,
         endDate,
-        emergencyContact,
-        emergencyPhone,
-        medicalConditions
+        joiningDate: startDate,
+        firstName,
+        lastName,
+        email: invite.email,
+        emergencyContactName,
+        emergencyContactPhone,
+        notes: medicalConditions
       }
     })
 

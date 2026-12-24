@@ -229,7 +229,7 @@ export function SaleDialog({ open, onOpenChange, onSubmit, isLoading, availableR
                 }}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a member" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {members.map((member) => (

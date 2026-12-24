@@ -22,8 +22,8 @@ function MemberSetupContent() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [phone, setPhone] = useState('')
-  const [emergencyContact, setEmergencyContact] = useState('')
-  const [emergencyPhone, setEmergencyPhone] = useState('')
+  const [emergencyContactName, setEmergencyContactName] = useState('')
+  const [emergencyContactPhone, setEmergencyContactPhone] = useState('')
   const [medicalConditions, setMedicalConditions] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -80,8 +80,8 @@ function MemberSetupContent() {
           name,
           password,
           phone,
-          emergencyContact,
-          emergencyPhone,
+          emergencyContactName,
+          emergencyContactPhone,
           medicalConditions
         })
       })
@@ -220,21 +220,21 @@ function MemberSetupContent() {
               <p className="text-sm font-medium mb-3">Emergency Contact (Optional)</p>
               <div className="space-y-3">
                 <div>
-                  <Label htmlFor="emergencyContact">Contact Name</Label>
+                  <Label htmlFor="emergencyContactName">Contact Name</Label>
                   <Input
-                    id="emergencyContact"
-                    value={emergencyContact}
-                    onChange={(e) => setEmergencyContact(e.target.value)}
+                    id="emergencyContactName"
+                    value={emergencyContactName}
+                    onChange={(e) => setEmergencyContactName(e.target.value)}
                     placeholder="Jane Doe"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="emergencyPhone">Contact Phone</Label>
+                  <Label htmlFor="emergencyContactPhone">Contact Phone</Label>
                   <Input
-                    id="emergencyPhone"
+                    id="emergencyContactPhone"
                     type="tel"
-                    value={emergencyPhone}
-                    onChange={(e) => setEmergencyPhone(e.target.value)}
+                    value={emergencyContactPhone}
+                    onChange={(e) => setEmergencyContactPhone(e.target.value)}
                     placeholder="+1 (555) 000-0000"
                   />
                 </div>

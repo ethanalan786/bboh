@@ -13,9 +13,24 @@ export async function GET(req: NextRequest) {
     }
 
     // Find member record for the user
-    const member = await prisma.member.findUnique({
+    let member = await prisma.member.findFirst({
       where: { userId: session.user.id }
     })
+
+    // If not found by userId, try by email (fallback for members without userId)
+    if (!member && session.user.email) {
+      member = await prisma.member.findFirst({
+        where: { email: session.user.email }
+      })
+
+      // If found by email, update the member to set the userId for future lookups
+      if (member) {
+        await prisma.member.update({
+          where: { id: member.id },
+          data: { userId: session.user.id }
+        })
+      }
+    }
 
     if (!member) {
       return NextResponse.json({ error: 'Member not found' }, { status: 404 })
@@ -60,9 +75,25 @@ export async function POST(req: NextRequest) {
       })
     } else {
       // Otherwise, find member record for the logged-in user
-      member = await prisma.member.findUnique({
+      // First try by userId
+      member = await prisma.member.findFirst({
         where: { userId: session.user.id }
       })
+
+      // If not found by userId, try by email (fallback for members without userId)
+      if (!member && session.user.email) {
+        member = await prisma.member.findFirst({
+          where: { email: session.user.email }
+        })
+
+        // If found by email, update the member to set the userId for future lookups
+        if (member) {
+          await prisma.member.update({
+            where: { id: member.id },
+            data: { userId: session.user.id }
+          })
+        }
+      }
     }
 
     if (!member) {

@@ -29,6 +29,7 @@ export async function GET(
     }
 
     // Transform sale data to match BurnBoxSaleDetail interface
+    const ingredientsDeducted = sale.ingredientsDeducted as any;
     const transformedSale = {
       id: sale.id,
       productName: sale.recipeName,
@@ -41,10 +42,10 @@ export async function GET(
       staff: sale.userName,
       customer: sale.customerName,
       refunded: false,
-      ingredients: (sale.ingredientsDeducted || []).map((ing: any) => ({
+      ingredients: Array.isArray(ingredientsDeducted) ? ingredientsDeducted.map((ing: any) => ({
         name: ing.ingredientName,
         amount: `${ing.quantity} ${ing.unit}`
-      })),
+      })) : [],
     };
 
     return NextResponse.json(transformedSale);

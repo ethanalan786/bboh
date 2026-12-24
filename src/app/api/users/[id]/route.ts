@@ -20,21 +20,7 @@ export async function DELETE(
 
     // Check if user exists
     const user = await prisma.user.findUnique({
-      where: { id },
-      include: {
-        _count: {
-          select: {
-            stockHistory: true,
-            sales: true,
-            customerSales: true,
-            auditLogs: true,
-            reportBookmarks: true,
-            feedback: true,
-            clockRecords: true,
-            employeeInvites: true,
-          }
-        }
-      }
+      where: { id }
     })
 
     if (!user) {
@@ -46,15 +32,27 @@ export async function DELETE(
       return NextResponse.json({ error: 'Cannot delete your own account' }, { status: 400 })
     }
 
+    // Count related records
+    const [stockHistoryCount, salesCount, customerSalesCount, auditLogsCount, reportBookmarksCount, feedbackCount, clockRecordsCount, employeeInvitesCount] = await Promise.all([
+      prisma.stockHistory.count({ where: { userId: id } }),
+      prisma.sale.count({ where: { userId: id } }),
+      prisma.sale.count({ where: { customerId: id } }),
+      prisma.auditLog.count({ where: { userId: id } }),
+      prisma.reportBookmark.count({ where: { userId: id } }),
+      prisma.feedback.count({ where: { userId: id } }),
+      prisma.clockRecord.count({ where: { userId: id } }),
+      prisma.employeeInvite.count({ where: { invitedBy: id } }),
+    ])
+
     const activityCount =
-      user._count.stockHistory +
-      user._count.sales +
-      user._count.customerSales +
-      user._count.auditLogs +
-      user._count.reportBookmarks +
-      user._count.feedback +
-      user._count.clockRecords +
-      user._count.employeeInvites
+      stockHistoryCount +
+      salesCount +
+      customerSalesCount +
+      auditLogsCount +
+      reportBookmarksCount +
+      feedbackCount +
+      clockRecordsCount +
+      employeeInvitesCount
 
     if (activityCount === 0) {
       // No related records — safe to delete permanently

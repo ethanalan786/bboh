@@ -271,7 +271,7 @@ export function ClockDisplay() {
         </header>
 
         {/* Body: 1 col on mobile, 2 cols from tablet up */}
-        <div className="grid gap-10 px-5 pb-8 pt-6 sm:px-8 sm:pb-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-20 lg:px-12 lg:pb-14 lg:pt-8">
+        <div className="grid gap-10 px-5 pb-8 pt-6 sm:px-8 sm:pb-10 md:grid-cols-[1fr_1fr] md:gap-12 lg:gap-20 lg:px-12 lg:pb-14 lg:pt-8">
           {/* ---------- Left: timer + actions ---------- */}
           <section aria-label="Current session" className="flex flex-col items-center md:justify-center">
             <div className="relative aspect-square w-full max-w-[16rem] sm:max-w-[18rem] lg:max-w-[22rem]">

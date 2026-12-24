@@ -8,13 +8,20 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { LogOut, Plus, Loader2 } from 'lucide-react'
+import { LogOut, Plus, Loader2, Edit, RefreshCw } from 'lucide-react'
+import { ThemeToggle } from '@/components/theme-toggle'
 
 interface CheckIn {
   id: string; checkInTime: string; checkOutTime: string | null; location: string; notes: string | null
 }
 interface SmoothieOrder {
   id: string; recipeName: string; quantity: number; price: number; orderDate: string; status: string; notes: string | null
+}
+interface Sale {
+  id: string; productName: string; quantity: number; unitPrice: number; totalAmount: number; saleDate: string
+}
+interface BurnBoxSale {
+  id: string; recipeName: string; quantity: number; totalPrice: number; saleDate: string
 }
 interface Recipe {
   id: string; name: string; sellingPrice: number; description: string | null
@@ -31,11 +38,11 @@ interface MemberProfile {
   }
   sourcePromotion: Named | null
   involvementType: Named | null
-  referredByMember: { id: string; firstName: string; lastName: string; user: { email: string } } | null
-  user: { id: string; email: string; name: string | null; phone: string | null; image: string | null }
+  referredByMember: { id: string; firstName: string; lastName: string; email: string } | null
   emergencyContactName: string | null; emergencyContactRelationship: string | null
   emergencyContactPhone: string | null; emergencyContactEmail: string | null
   medicalConditions: string | null
+  userId?: string | null
 }
 
 const primary = 'h-12 rounded-full bg-[#0F6B4F] px-7 font-semibold text-white hover:bg-[#0B5640] hover:text-white dark:bg-[#5FD3A8] dark:text-[#08241A] dark:hover:bg-[#7FDFBB] dark:hover:text-[#08241A]'
@@ -48,7 +55,7 @@ const soft = 'bg-[#E7F3EE] dark:bg-[#1D3229]'
 const page = 'bg-[#F6F8F7] text-[#14201B] dark:bg-[#0F1412] dark:text-[#EEF4F1]'
 const field = `${surface} text-[#14201B] dark:text-[#EEF4F1]`
 const EXPIRY_WARNING_DAYS = 7
-const links = [['home', 'Home'], ['visits', 'Visits'], ['smoothies', 'Smoothies'], ['profile', 'Profile']]
+const links = [['home', 'Home'], ['visits', 'Visits'], ['purchases', 'Purchases'], ['profile', 'Profile']]
 const formatDate = (d: string | null) => (d ? new Date(d).toLocaleDateString() : '—')
 const formatTime = (d: string) => new Date(d).toLocaleTimeString()
 const formatType = (t: string) => t.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
@@ -106,6 +113,8 @@ export default function MemberPortalPage() {
   const [memberInfo, setMemberInfo] = useState<MemberProfile | null>(null)
   const [checkIns, setCheckIns] = useState<CheckIn[]>([])
   const [smoothieOrders, setSmoothieOrders] = useState<SmoothieOrder[]>([])
+  const [sales, setSales] = useState<Sale[]>([])
+  const [burnBoxSales, setBurnBoxSales] = useState<BurnBoxSale[]>([])
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isCheckedIn, setIsCheckedIn] = useState(false)
@@ -116,6 +125,21 @@ export default function MemberPortalPage() {
   const [orderQuantity, setOrderQuantity] = useState(1)
   const [orderNotes, setOrderNotes] = useState('')
   const [isOrdering, setIsOrdering] = useState(false)
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false)
+  const [editProfile, setEditProfile] = useState({
+    cellPhone: '',
+    workPhone: '',
+    trainerName: '',
+    occupation: '',
+    organization: '',
+    emergencyContactName: '',
+    emergencyContactRelationship: '',
+    emergencyContactPhone: '',
+    emergencyContactEmail: '',
+    medicalConditions: ''
+  })
+  const [isSavingProfile, setIsSavingProfile] = useState(false)
+  const [isRefreshing, setIsRefreshing] = useState(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') setIsLoading(false)
@@ -133,12 +157,14 @@ export default function MemberPortalPage() {
 
   const fetchData = async () => {
     try {
-      const [profileRes, checkInRes, historyRes, ordersRes, recipesRes] = await Promise.all([
+      const [profileRes, checkInRes, historyRes, ordersRes, recipesRes, salesRes, burnBoxSalesRes] = await Promise.all([
         fetch('/api/members/profile'),
         fetch('/api/members/check-in'),
         fetch('/api/members/check-in/history'),
         fetch('/api/members/smoothie-orders'),
-        fetch('/api/recipes/public')
+        fetch('/api/recipes/public'),
+        fetch('/api/sales/user'),
+        fetch('/api/burnbox-sales/user')
       ])
       if (profileRes.ok) setMemberInfo(await profileRes.json())
       if (checkInRes.ok) {
@@ -149,6 +175,14 @@ export default function MemberPortalPage() {
       if (historyRes.ok) setCheckIns(await historyRes.json())
       if (ordersRes.ok) setSmoothieOrders(await ordersRes.json())
       if (recipesRes.ok) setRecipes(await recipesRes.json())
+      if (salesRes.ok) {
+        const salesData = await salesRes.json()
+        setSales(salesData.sales || [])
+      }
+      if (burnBoxSalesRes.ok) {
+        const burnBoxSalesData = await burnBoxSalesRes.json()
+        setBurnBoxSales(burnBoxSalesData.sales || [])
+      }
     } catch (error) {
       console.error('Error fetching data:', error)
     } finally {
@@ -216,6 +250,58 @@ export default function MemberPortalPage() {
     }
   }
 
+  const handleEditProfile = () => {
+    if (!m) return
+    setEditProfile({
+      cellPhone: m.cellPhone || '',
+      workPhone: m.workPhone || '',
+      trainerName: m.trainerName || '',
+      occupation: m.occupation || '',
+      organization: m.organization || '',
+      emergencyContactName: m.emergencyContactName || '',
+      emergencyContactRelationship: m.emergencyContactRelationship || '',
+      emergencyContactPhone: m.emergencyContactPhone || '',
+      emergencyContactEmail: m.emergencyContactEmail || '',
+      medicalConditions: m.medicalConditions || ''
+    })
+    setIsEditProfileOpen(true)
+  }
+
+  const handleSaveProfile = async () => {
+    if (!m) return
+
+    setIsSavingProfile(true)
+    try {
+      const response = await fetch(`/api/members/${m.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editProfile)
+      })
+
+      if (response.ok) {
+        setIsEditProfileOpen(false)
+        fetchData()
+        alert('Profile updated successfully!')
+      } else {
+        alert((await response.json()).error || 'Failed to update profile')
+      }
+    } catch (error) {
+      console.error('Error updating profile:', error)
+      alert('Failed to update profile')
+    } finally {
+      setIsSavingProfile(false)
+    }
+  }
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true)
+    try {
+      await fetchData()
+    } finally {
+      setIsRefreshing(false)
+    }
+  }
+
   if (status === 'loading' || isLoading) {
     return (
       <div className={`flex min-h-screen items-center justify-center ${page}`}>
@@ -233,7 +319,7 @@ export default function MemberPortalPage() {
   }
 
   const m = memberInfo
-  const photo = m?.portraitPhoto || m?.user.image
+  const photo = m?.portraitPhoto || session?.user?.image
   const firstName = m?.firstName || session?.user?.name?.split(' ')[0] || 'Member'
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
@@ -325,28 +411,45 @@ export default function MemberPortalPage() {
             </ul>
           </section>
 
-          <section id="smoothies" className={card}>
-            <h2 className="mb-2 text-[15px] sm:text-[17px] font-bold">Smoothie orders</h2>
-            {smoothieOrders.length === 0 && <p className={`py-4 text-sm ${muted}`}>No smoothie orders yet</p>}
+          <section id="purchases" className={card}>
+            <h2 className="mb-2 text-[15px] sm:text-[17px] font-bold">Purchases</h2>
+            {smoothieOrders.length === 0 && sales.length === 0 && burnBoxSales.length === 0 && <p className={`py-4 text-sm ${muted}`}>No purchases yet</p>}
             <ul className="max-h-48 sm:max-h-64 overflow-y-auto">
               {smoothieOrders.map((o) => (
                 <Row key={o.id} title={o.recipeName}
                   sub={`Qty ${o.quantity}, $${o.price}, ${formatDate(o.orderDate)}`}
                   pill={<Pill warn={o.status === 'PENDING' || o.status === 'PREPARING'}>{formatType(o.status)}</Pill>} />
               ))}
+              {burnBoxSales.map((s) => (
+                <Row key={s.id} title={s.recipeName}
+                  sub={`Qty ${s.quantity}, $${s.totalPrice}, ${formatDate(s.saleDate)}`}
+                  pill={<Pill>Completed</Pill>} />
+              ))}
+              {sales.map((s) => (
+                <Row key={s.id} title={s.productName}
+                  sub={`Qty ${s.quantity}, $${s.totalAmount}, ${formatDate(s.saleDate)}`}
+                  pill={<Pill>Completed</Pill>} />
+              ))}
             </ul>
-            <Button className={`mt-3 w-full h-11 sm:h-12 text-sm sm:text-base ${primary}`} onClick={() => setIsOrderDialogOpen(true)}>
-              <Plus className="mr-2 h-4 w-4" />
-              Order smoothie
-            </Button>
           </section>
         </div>
 
         {m && (
           <section id="profile" className={card}>
-            <h2 className="mb-2 text-[15px] sm:text-[17px] font-bold">Your details</h2>
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-[15px] sm:text-[17px] font-bold">Your details</h2>
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={isRefreshing} className="h-8 w-8">
+                  <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                </Button>
+                <ThemeToggle />
+                <Button variant="ghost" size="icon" onClick={handleEditProfile} className="h-8 w-8">
+                  <Edit className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
             <Fields items={[
-              ['Contact number', m.cellPhone || m.user.phone],
+              ['Contact number', m.cellPhone || (session?.user as any)?.phone],
               ['Work phone', m.workPhone],
               ['Joining date', formatDate(m.joiningDate)],
               ['Trainer', m.trainerName],
@@ -354,7 +457,7 @@ export default function MemberPortalPage() {
               ['Organization', m.organization],
               ['Involvement type', m.involvementType?.name],
               ['Source promotion', m.sourcePromotion?.name],
-              ['Referred by', m.referredByMember && `${m.referredByMember.firstName} ${m.referredByMember.lastName} (${m.referredByMember.user.email})`]
+              ['Referred by', m.referredByMember && `${m.referredByMember.firstName} ${m.referredByMember.lastName} (${m.referredByMember.email})`]
             ]} />
             <details className="mt-3">
               <summary className={`cursor-pointer py-2 text-sm font-bold ${accent}`}>More details</summary>
@@ -363,7 +466,7 @@ export default function MemberPortalPage() {
                 ['Last name', m.lastName],
                 ['Date of birth', formatDate(m.dateOfBirth)],
                 ['Gender', m.gender],
-                ['Email', m.email || m.user.email],
+                ['Email', m.email || session?.user?.email],
                 ['VIP', m.membership.isVIP ? 'Yes' : 'No'],
                 ['Price paid', `$${m.membership.finalPrice}`],
                 ['Registration fee', `$${m.membership.registrationFee}`],
@@ -386,7 +489,7 @@ export default function MemberPortalPage() {
       <nav className={`fixed inset-x-0 bottom-0 flex justify-around border-t pb-[env(safe-area-inset-bottom)] sm:hidden ${surface}`}>
         {links.map(([id, label]) => (
           <a key={id} href={`#${id}`} className={`flex flex-col items-center px-3 py-2 text-xs font-bold active:text-[#0F6B4F] dark:active:text-[#5FD3A8] ${muted}`}>
-            <span className="text-lg mb-0.5">{id === 'home' && '🏠' || id === 'visits' && '📍' || id === 'smoothies' && '🥤' || id === 'profile' && '👤'}</span>
+            <span className="text-lg mb-0.5">{id === 'home' && '🏠' || id === 'visits' && '📍' || id === 'purchases' && '🛒' || id === 'profile' && '👤'}</span>
             {label}
           </a>
         ))}
@@ -421,6 +524,59 @@ export default function MemberPortalPage() {
             </div>
             <Button onClick={handleOrderSmoothie} disabled={isOrdering} className={`w-full h-11 sm:h-12 text-sm sm:text-base ${primary}`}>
               {isOrdering ? 'Placing Order...' : 'Place Order'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isEditProfileOpen} onOpenChange={setIsEditProfileOpen}>
+        <DialogContent className={`mx-4 w-full max-w-md ${field}`}>
+          <DialogHeader>
+            <DialogTitle>Edit Profile</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 max-h-[60vh] overflow-y-auto">
+            <div className="space-y-1.5">
+              <Label htmlFor="cellPhone">Cell Phone</Label>
+              <Input id="cellPhone" className={field} value={editProfile.cellPhone} onChange={(e) => setEditProfile({...editProfile, cellPhone: e.target.value})} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="workPhone">Work Phone</Label>
+              <Input id="workPhone" className={field} value={editProfile.workPhone} onChange={(e) => setEditProfile({...editProfile, workPhone: e.target.value})} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="trainerName">Trainer Name</Label>
+              <Input id="trainerName" className={field} value={editProfile.trainerName} onChange={(e) => setEditProfile({...editProfile, trainerName: e.target.value})} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="occupation">Occupation</Label>
+              <Input id="occupation" className={field} value={editProfile.occupation} onChange={(e) => setEditProfile({...editProfile, occupation: e.target.value})} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="organization">Organization</Label>
+              <Input id="organization" className={field} value={editProfile.organization} onChange={(e) => setEditProfile({...editProfile, organization: e.target.value})} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="emergencyContactName">Emergency Contact Name</Label>
+              <Input id="emergencyContactName" className={field} value={editProfile.emergencyContactName} onChange={(e) => setEditProfile({...editProfile, emergencyContactName: e.target.value})} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="emergencyContactRelationship">Relationship</Label>
+              <Input id="emergencyContactRelationship" className={field} value={editProfile.emergencyContactRelationship} onChange={(e) => setEditProfile({...editProfile, emergencyContactRelationship: e.target.value})} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="emergencyContactPhone">Emergency Phone</Label>
+              <Input id="emergencyContactPhone" className={field} value={editProfile.emergencyContactPhone} onChange={(e) => setEditProfile({...editProfile, emergencyContactPhone: e.target.value})} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="emergencyContactEmail">Emergency Email</Label>
+              <Input id="emergencyContactEmail" type="email" className={field} value={editProfile.emergencyContactEmail} onChange={(e) => setEditProfile({...editProfile, emergencyContactEmail: e.target.value})} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="medicalConditions">Medical Conditions</Label>
+              <Input id="medicalConditions" className={field} value={editProfile.medicalConditions} onChange={(e) => setEditProfile({...editProfile, medicalConditions: e.target.value})} placeholder="Any medical conditions..." />
+            </div>
+            <Button onClick={handleSaveProfile} disabled={isSavingProfile} className={`w-full h-11 sm:h-12 text-sm sm:text-base ${primary}`}>
+              {isSavingProfile ? 'Saving...' : 'Save Changes'}
             </Button>
           </div>
         </DialogContent>

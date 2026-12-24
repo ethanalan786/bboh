@@ -189,7 +189,8 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json()
-    const { items, paymentMethodId, customerId, discountPercentage = 0, subtotal, discountAmount, taxAmount, totalAmount } = body
+    const { items, paymentMethodId, customerId: initialCustomerId, discountPercentage = 0, subtotal, discountAmount, taxAmount, totalAmount } = body
+    let customerId = initialCustomerId
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: 'Invalid items data' }, { status: 400 })
@@ -215,11 +216,23 @@ export async function POST(request: Request) {
 
     // Validate customerId if provided
     if (customerId) {
+      // First try to find as user
       const customer = await prisma.user.findUnique({
         where: { id: customerId }
       })
+      // If not found as user, check if it's a member ID
       if (!customer) {
-        return NextResponse.json({ error: 'Customer not found' }, { status: 404 })
+        const member = await prisma.member.findUnique({
+          where: { id: customerId }
+        })
+        if (!member) {
+          return NextResponse.json({ error: 'Customer not found' }, { status: 404 })
+        }
+        // If it's a member with a user account, use that userId for the sale
+        if (member.userId) {
+          // Replace customerId with userId for proper linking
+          customerId = member.userId
+        }
       }
     }
 

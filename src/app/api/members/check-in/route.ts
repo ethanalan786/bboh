@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     const { location = 'main', notes } = body
 
     // Find member record for the user
-    const member = await prisma.member.findUnique({
+    const member = await prisma.member.findFirst({
       where: { userId: session.user.id },
       include: { membership: true }
     })
@@ -73,7 +73,7 @@ export async function PUT(req: NextRequest) {
     }
 
     // Find member record for the user
-    const member = await prisma.member.findUnique({
+    const member = await prisma.member.findFirst({
       where: { userId: session.user.id }
     })
 
@@ -118,7 +118,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Find member record for the user
-    const member = await prisma.member.findUnique({
+    const member = await prisma.member.findFirst({
       where: { userId: session.user.id }
     })
 

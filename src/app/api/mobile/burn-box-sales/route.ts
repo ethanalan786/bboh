@@ -288,7 +288,7 @@ async function createCartSale(body: any) {
     }
 
     const quantity = item.quantity || 1;
-    const unitPrice = item.unitPrice || product.price || 0;
+    const unitPrice = item.unitPrice || product.sellingPrice || 0;
     const costPrice = product.costPrice || 0;
 
     // Calculate values

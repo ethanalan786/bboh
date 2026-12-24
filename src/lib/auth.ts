@@ -46,7 +46,7 @@ export const authOptions: NextAuthOptions = {
           id: user.id,
           email: user.email,
           name: user.name,
-          role: user.role,
+          role: user.role || undefined,
         }
       }
     })
@@ -72,7 +72,7 @@ export const authOptions: NextAuthOptions = {
             return false
           }
           user.id = existingUserByGoogleId.id
-          user.role = existingUserByGoogleId.role
+          user.role = existingUserByGoogleId.role || undefined
           return true
         }
 
@@ -101,7 +101,7 @@ export const authOptions: NextAuthOptions = {
           })
         }
         user.id = existingUser.id
-        user.role = existingUser.role
+        user.role = existingUser.role || undefined
       }
       return true
     },

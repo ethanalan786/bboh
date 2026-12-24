@@ -25,18 +25,15 @@ export async function POST(req: NextRequest) {
     }
 
     // Find member by userId
-    const member = await prisma.member.findUnique({
-      where: { userId: session.user.id },
-      include: {
-        user: true
-      }
+    const member = await prisma.member.findFirst({
+      where: { userId: session.user.id }
     })
 
     if (!member) {
       return NextResponse.json({ error: 'Member not found' }, { status: 404 })
     }
 
-    if (!member.user) {
+    if (!member.userId) {
       return NextResponse.json({ error: 'User account not found' }, { status: 404 })
     }
 
@@ -45,7 +42,7 @@ export async function POST(req: NextRequest) {
 
     // Update user with password
     await prisma.user.update({
-      where: { id: member.user.id },
+      where: { id: member.userId },
       data: { password: hashedPassword }
     })
 
@@ -69,23 +66,24 @@ export async function GET(req: NextRequest) {
     }
 
     // Find member by userId
-    const member = await prisma.member.findUnique({
-      where: { userId: session.user.id },
-      include: {
-        user: true
-      }
+    const member = await prisma.member.findFirst({
+      where: { userId: session.user.id }
     })
 
     if (!member) {
       return NextResponse.json({ error: 'Member not found' }, { status: 404 })
     }
 
-    if (!member.user) {
+    if (!member.userId) {
       return NextResponse.json({ error: 'User account not found' }, { status: 404 })
     }
 
+    const user = await prisma.user.findUnique({
+      where: { id: member.userId }
+    })
+
     // Check if user has a password set
-    const needsPassword = !member.user.password
+    const needsPassword = !user?.password
 
     return NextResponse.json({ needsPassword })
   } catch (error) {
