@@ -21,7 +21,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { CropIcon, FileTextIcon, HelpCircleIcon, LayoutBottomIcon, MapsIcon, PieChartIcon, Settings01Icon, SparklesIcon, UserGroupIcon, UsersIcon } from "@hugeicons/core-free-icons"
+import { CropIcon, FileTextIcon, HelpCircleIcon, LayoutBottomIcon, MapsIcon, PieChartIcon, Settings01Icon, SparklesIcon, UserGroupIcon, UsersIcon, CurrencyIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { IconBrandCodesandbox, IconShirtFilled } from '@tabler/icons-react'
 import { useViewMode } from "@/hooks/use-view-mode"
@@ -151,6 +151,19 @@ const data = {
         },
       ],
     },
+    {
+      title: "Cash Count",
+      url: "#",
+      icon: (
+        <HugeiconsIcon icon={CurrencyIcon} strokeWidth={2} />
+      ),
+      items: [
+        {
+          title: "Daily Cash Count",
+          url: "/dashboard/admin/cash-count",
+        },
+      ],
+    },
   ],
   projects: [
     {
@@ -194,6 +207,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const isPurchasesPage = pathname?.includes("/purchases/")
   const isAttendancePage = pathname?.includes("/attendance/")
   const isMembershipsPage = pathname?.includes("/memberships") || pathname?.includes("/members")
+  const isCashCountPage = pathname?.includes("/cash-count")
   const isMainAdminPage = pathname === "/dashboard/admin"
 
   // Check for context parameter
@@ -234,6 +248,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
     if (isMembershipsPage) {
       return item.title === "Memberships"
+    }
+    if (isCashCountPage) {
+      return item.title === "Cash Count"
     }
     if (isReportsPage && !isBurnBoxContext && !isBoxApparelContext) {
       // Hide all nav sections in reports view when no context

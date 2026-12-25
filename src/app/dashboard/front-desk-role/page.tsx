@@ -89,6 +89,7 @@ const NAV_ITEMS = [
   { icon: Timer, label: "Clock", href: "/dashboard/front-desk-role/clock" },
   { icon: CircleHelp, label: "Help & Guide", href: "/dashboard/front-desk-role/help" },
   { icon: User, label: "Memberships", href: "/dashboard/front-desk-role/memberships" },
+  { icon: TrendingUp, label: "Cash Count", href: "/dashboard/front-desk-role/cash-count" },
 ];
 
 // ─────────────────────────────────────────────

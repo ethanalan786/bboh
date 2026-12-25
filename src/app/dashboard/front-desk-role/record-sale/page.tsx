@@ -23,6 +23,15 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { toast } from "@/components/ui/toast"
 import { cn } from '@/lib/utils';
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
 
 // ─────────────────────────────────────────────
 // Types
@@ -378,6 +387,7 @@ const RecordSale = () => {
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
   const [walkInPhone, setWalkInPhone] = useState<string>('');
   const [walkInEmail, setWalkInEmail] = useState<string>('');
+  const [isMemberDialogOpen, setIsMemberDialogOpen] = useState(false);
 
   useEffect(() => {
     const update = () => {
@@ -771,18 +781,16 @@ const RecordSale = () => {
             <User size={14} className="text-neutral-400" />
             <span className="text-[13px] text-neutral-500 dark:text-neutral-400">Member</span>
           </div>
-          <select
-            value={selectedCustomerId}
-            onChange={(e) => setSelectedCustomerId(e.target.value)}
+          <button
+            type="button"
+            onClick={() => setIsMemberDialogOpen(true)}
             className={FIELD}
           >
-            <option value="">Walk-in Customer</option>
-            {customers.map((customer) => (
-              <option key={customer.id} value={customer.id}>
-                {customer.name} {customer.email ? `(${customer.email})` : ''}
-              </option>
-            ))}
-          </select>
+            {selectedCustomerId
+              ? customers.find(c => c.id === selectedCustomerId)?.name || 'Select Member'
+              : 'Walk-in Customer'
+            }
+          </button>
 
           {/* Walk-in customer fields */}
           {!selectedCustomerId && (
@@ -1124,6 +1132,45 @@ const RecordSale = () => {
           {renderCartPanel('mobile')}
         </div>
       </div>
+
+      {/* Member Selection Dialog */}
+      <CommandDialog open={isMemberDialogOpen} onOpenChange={setIsMemberDialogOpen}>
+        <Command>
+          <CommandInput placeholder="Search members by name or email..." />
+          <CommandList>
+            <CommandEmpty>No members found.</CommandEmpty>
+            <CommandGroup heading="Walk-in">
+              <CommandItem
+                onSelect={() => {
+                  setSelectedCustomerId('');
+                  setIsMemberDialogOpen(false);
+                }}
+              >
+                Walk-in Customer
+              </CommandItem>
+            </CommandGroup>
+            <CommandGroup heading="Members">
+              {customers.map((customer) => (
+                <CommandItem
+                  key={customer.id}
+                  value={`${customer.name} ${customer.email || ''}`}
+                  onSelect={() => {
+                    setSelectedCustomerId(customer.id);
+                    setIsMemberDialogOpen(false);
+                  }}
+                >
+                  <div className="flex flex-col">
+                    <span className="font-medium">{customer.name}</span>
+                    {customer.email && (
+                      <span className="text-xs text-neutral-500">{customer.email}</span>
+                    )}
+                  </div>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </CommandDialog>
     </div>
   );
 };

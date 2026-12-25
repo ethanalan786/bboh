@@ -3,6 +3,7 @@
 
 import { startWeeklyReportScheduler } from './weekly-report-scheduler'
 import { startInviteExpiryScheduler } from './invite-expiry-scheduler'
+import { startCashCountReminderScheduler } from './cash-count-reminder-scheduler'
 import { prisma } from './prisma'
 
 export async function initializeServerServices() {
@@ -10,6 +11,10 @@ export async function initializeServerServices() {
     // Start the invite expiry scheduler (always runs)
     startInviteExpiryScheduler()
     console.log('Invite expiry scheduler initialized')
+
+    // Start the cash count reminder scheduler (always runs)
+    startCashCountReminderScheduler()
+    console.log('Cash count reminder scheduler initialized')
 
     // Check if weekly reports are enabled in settings
     const settings = await (prisma as any).settings.findFirst()

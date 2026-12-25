@@ -17,6 +17,7 @@ import {
     CircleHelp,
     Lock,
     Users,
+    TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import FDRProfileDropdown from "@/components/front-desk-role/fdr-profile-dropdown";
@@ -49,6 +50,7 @@ const NAV_ITEMS: NavItem[] = [
     { icon: Timer, label: "Clock", href: "/dashboard/front-desk-role/clock", disabled: false },
     { icon: CircleHelp, label: "Help & Guide", href: "/dashboard/front-desk-role/help", disabled: false },
     { icon: Users, label: "Memberships", href: "/dashboard/front-desk-role/memberships", disabled: false },
+    { icon: TrendingUp, label: "Cash Count", href: "/dashboard/front-desk-role/cash-count", disabled: false },
 ];
 
 

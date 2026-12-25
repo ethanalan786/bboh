@@ -36,6 +36,7 @@ model User {
   membershipInvitesSent   MembershipInvite[]     @relation("MembershipInvitedBy")
   clockRecords            ClockRecord[]
   scheduledShifts         ScheduledShift[]
+  cashCounts              CashCount[]
 }
 
 enum Role {
@@ -748,4 +749,16 @@ enum OrderStatus {
   READY
   COMPLETED
   CANCELLED
+}
+
+model CashCount {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  date          DateTime @unique
+  counts        Json     // Store counts for each denomination
+  total         Float
+  isCashCounted Boolean  @default(false)
+  userId        String   @db.ObjectId
+  user          User     @relation(fields: [userId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
