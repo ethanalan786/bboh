@@ -152,14 +152,6 @@ export async function POST(request: Request) {
       where: { email }
     })
 
-    // Block if staff user (ADMIN or FRONT_DESK)
-    if (existingUser && (existingUser.role === 'ADMIN' || existingUser.role === 'FRONT_DESK')) {
-      return NextResponse.json(
-        { error: `The email "${email}" is already registered as a staff account` },
-        { status: 400 }
-      )
-    }
-
     // Block if member already exists
     if (existingMember) {
       return NextResponse.json(
@@ -168,20 +160,19 @@ export async function POST(request: Request) {
       )
     }
 
-    // Handle user account creation based on hasPortalAccess
+    // Handle user account - link to existing user or create new one
     let userId: string | undefined = undefined
 
     if (hasPortalAccess) {
-      // Create user account with MEMBER role for portal access
       if (existingUser) {
-        // Update existing user to have MEMBER role
+        // Link to existing user (staff can be members too)
+        // Update user info but keep their existing role
         const user = await prisma.user.update({
           where: { id: existingUser.id },
           data: {
             name: `${firstName} ${lastName}`,
             phone: cellPhone,
             image: portraitPhoto,
-            role: 'MEMBER',
             isActive: true
           }
         })

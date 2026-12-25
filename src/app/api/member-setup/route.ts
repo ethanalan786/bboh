@@ -49,11 +49,7 @@ export async function POST(req: NextRequest) {
     let userId: string
 
     if (existingUser) {
-      // Update existing user
-      if (existingUser.role !== 'MEMBER') {
-        return NextResponse.json({ error: 'This email is already associated with a staff account' }, { status: 400 })
-      }
-      
+      // Update existing user (staff can also be members)
       const hashedPassword = await bcrypt.hash(password, 10)
       await prisma.user.update({
         where: { id: existingUser.id },
@@ -66,7 +62,7 @@ export async function POST(req: NextRequest) {
       })
       userId = existingUser.id
     } else {
-      // Create new user
+      // Create new user with MEMBER role
       const hashedPassword = await bcrypt.hash(password, 10)
       const user = await prisma.user.create({
         data: {
