@@ -147,10 +147,8 @@ export default function MemberPortalPage() {
 
   useEffect(() => {
     if (status === 'authenticated') {
-      if (session?.user?.role !== 'MEMBER') {
-        router.push('/auth/member-login')
-        return
-      }
+      // Allow staff members who also have member profiles to access the portal
+      // They can be MEMBER, ADMIN, or FRONT_DESK as long as they have a member profile
       fetchData()
     }
   }, [status, session, router])
@@ -314,8 +312,9 @@ export default function MemberPortalPage() {
     return <Gate title="Member Portal" text="Please sign in to access your member portal" action="Sign In" onClick={() => router.push('/auth/member-login')} />
   }
 
-  if (status === 'authenticated' && session?.user?.role !== 'MEMBER') {
-    return <Gate title="Access Denied" text="This portal is for members only. Staff should use the staff login." action="Go to Staff Login" onClick={() => router.push('/auth/login')} />
+  if (status === 'authenticated' && !memberInfo) {
+    // If authenticated but no member profile found, redirect to login
+    return <Gate title="No Membership Found" text="You don't have an active membership. Please contact staff to set up your membership." action="Go to Staff Login" onClick={() => router.push('/auth/login')} />
   }
 
   const m = memberInfo

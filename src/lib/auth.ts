@@ -127,9 +127,13 @@ export const authOptions: NextAuthOptions = {
     async redirect({ url, baseUrl }) {
       // If the URL is relative, prepend the base URL
       if (url.startsWith('/')) {
+        // Allow member portal to be accessed directly even by staff
+        if (url === '/member-portal') {
+          return `${baseUrl}${url}`
+        }
         return `${baseUrl}${url}`
       }
-      // If the URL is already an absolute URL, return it as is
+      // If the URL is already an absolute URL with the same origin, return it as is
       else if (new URL(url).origin === baseUrl) {
         return url
       }
