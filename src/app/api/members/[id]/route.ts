@@ -337,6 +337,15 @@ export async function DELETE(
       return NextResponse.json({ error: 'Member not found' }, { status: 404 })
     }
 
+    // Delete related records first
+    await prisma.checkIn.deleteMany({
+      where: { memberId: id }
+    })
+
+    await prisma.smoothieOrder.deleteMany({
+      where: { memberId: id }
+    })
+
     // Delete associated user account if exists
     if (member.userId) {
       await prisma.user.delete({
