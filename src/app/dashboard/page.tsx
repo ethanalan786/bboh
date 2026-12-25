@@ -24,7 +24,7 @@ export default async function DashboardPage() {
   })
 
   // Check if user came from member login (by checking the referrer header)
-  const headersList = headers()
+  const headersList = await headers()
   const referrer = headersList.get('referer') || ''
 
   // If user has a member profile and came from member login, redirect to member portal
