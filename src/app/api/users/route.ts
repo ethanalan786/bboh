@@ -79,6 +79,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Name, email, password, and role are required' }, { status: 400 })
     }
 
+    // Validate role
+    const validRoles = ['ADMIN', 'FRONT_DESK', 'INVENTORY', 'MEMBER']
+    if (!validRoles.includes(role)) {
+      return NextResponse.json({ error: 'Invalid role. Must be one of: ADMIN, FRONT_DESK, INVENTORY, MEMBER' }, { status: 400 })
+    }
+
     // Check if email already exists
     const existingUser = await prisma.user.findUnique({
       where: { email }
@@ -130,6 +136,14 @@ export async function PUT(request: Request) {
 
     if (!id) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 })
+    }
+
+    // Validate role if provided
+    if (role) {
+      const validRoles = ['ADMIN', 'FRONT_DESK', 'INVENTORY', 'MEMBER']
+      if (!validRoles.includes(role)) {
+        return NextResponse.json({ error: 'Invalid role. Must be one of: ADMIN, FRONT_DESK, INVENTORY, MEMBER' }, { status: 400 })
+      }
     }
 
     // Check if user exists

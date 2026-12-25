@@ -14,6 +14,14 @@ export async function GET(req: NextRequest) {
 
     const where: any = {};
     if (role) {
+      // Validate role against allowed values
+      const validRoles = ['ADMIN', 'FRONT_DESK', 'INVENTORY', 'MEMBER'];
+      if (!validRoles.includes(role)) {
+        return NextResponse.json(
+          { message: 'Invalid role. Must be one of: ADMIN, FRONT_DESK, INVENTORY, MEMBER' },
+          { status: 400 }
+        );
+      }
       where.role = role;
     }
 
