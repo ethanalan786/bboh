@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import jwt from 'jsonwebtoken'
 
 /**
  * Validates the mobile API key from the request headers
@@ -32,4 +33,28 @@ export function validateMobileApiKey(req: NextRequest): NextResponse | null {
   }
 
   return null // Validation passed
+}
+
+/**
+ * Verifies the JWT token from the Authorization header
+ * @param req - The Next.js request object
+ * @returns User ID if verification succeeds, null otherwise
+ */
+export function verifyMobileToken(req: NextRequest): string | null {
+  const authHeader = req.headers.get('authorization')
+
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return null
+  }
+
+  const token = authHeader.substring(7) // Remove 'Bearer ' prefix
+  const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-this-in-production'
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as { userId: string }
+    return decoded.userId
+  } catch (error) {
+    console.error('Token verification failed:', error)
+    return null
+  }
 }

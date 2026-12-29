@@ -331,6 +331,14 @@ enum AuditAction {
   PURCHASE_ORDER_RECEIVED
   INVOICE_VERIFIED
   INVOICE_REJECTED
+  CASH_COUNT_CREATED
+  CASH_COUNT_UPDATED
+  CASH_COUNT_CORRECTED
+  MEMBERSHIP_CREATED
+  MEMBERSHIP_UPDATED
+  MEMBERSHIP_RENEWED
+  MEMBERSHIP_CANCELLED
+  MEMBERSHIP_EXPIRED
 }
 
 model IngredientCategory {
@@ -759,6 +767,7 @@ model CashCount {
   isCashCounted Boolean  @default(false)
   userId        String   @db.ObjectId
   user          User     @relation(fields: [userId], references: [id])
+  reason        String?  // Reason for admin changes
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }

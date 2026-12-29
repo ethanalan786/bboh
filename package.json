@@ -11,6 +11,8 @@
     "postinstall": "prisma generate",
     "add-user": "npx ts-node scripts/add-user.ts",
     "seed": "node node_modules/prisma/build/index.js db push --force-reset && node --loader ts-node/esm prisma/seed.ts",
+    "seed-membership-expiry": "tsx prisma/seed-membership-expiry.ts",
+    "seed-more-expiry": "tsx prisma/seed-more-expiry.ts",
     "fix-orphaned-sales": "npx ts-node scripts/fix-orphaned-sales.ts",
     "fix-orphaned-audit-logs": "npx ts-node scripts/fix-orphaned-audit-logs.ts",
     "check-integrity": "npx ts-node scripts/check-data-integrity.ts",

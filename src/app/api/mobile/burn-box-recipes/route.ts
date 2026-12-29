@@ -1,18 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { validateMobileApiKey } from '@/lib/mobile-auth';
 
 export async function GET(request: NextRequest) {
   try {
-    // Verify API key
-    const apiKey = request.headers.get('x-api-key');
-    const mobileApiKey = process.env.MOBILE_API_KEY;
-
-    console.log('[Get Burn Box Recipes] API Key check:', { hasKey: !!apiKey, envKey: !!mobileApiKey });
-
-    if (!apiKey || apiKey !== mobileApiKey) {
-      console.error('[Get Burn Box Recipes] Unauthorized');
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    // Validate API key
+    const authError = validateMobileApiKey(request);
+    if (authError) return authError;
 
     // Parse date range from query params
     const searchParams = request.nextUrl.searchParams;

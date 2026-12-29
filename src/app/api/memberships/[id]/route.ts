@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { createAuditLog } from '@/lib/audit'
+import { AuditAction } from '@prisma/client'
 
 // GET /api/memberships/[id] - Get a single membership
 export async function GET(
@@ -50,12 +52,28 @@ export async function PUT(
     const body = await req.json()
     const { notes, isActive } = body
 
+    // Get previous state for audit log
+    const previousMembership = await prisma.membership.findUnique({
+      where: { id }
+    })
+
     const membership = await prisma.membership.update({
       where: { id },
       data: {
         ...(notes !== undefined && { notes }),
         ...(isActive !== undefined && { isActive })
       }
+    })
+
+    // Create audit log
+    await createAuditLog({
+      userId: session.user.id,
+      actionType: AuditAction.MEMBERSHIP_UPDATED,
+      entityType: 'Membership',
+      entityId: id,
+      description: `Membership updated: ${membership.membershipType}`,
+      previousValue: JSON.stringify({ notes: previousMembership?.notes, isActive: previousMembership?.isActive }),
+      newValue: JSON.stringify({ notes, isActive })
     })
 
     return NextResponse.json(membership)

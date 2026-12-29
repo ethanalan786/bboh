@@ -3,6 +3,8 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { MembershipType, MembershipSubtype } from '@prisma/client'
+import { createAuditLog } from '@/lib/audit'
+import { AuditAction } from '@prisma/client'
 
 // GET /api/memberships - Get all memberships
 export async function GET(req: NextRequest) {
@@ -127,6 +129,21 @@ export async function POST(req: NextRequest) {
         includesTrainerWaiver,
         notes
       }
+    })
+
+    // Create audit log
+    await createAuditLog({
+      userId: session.user.id,
+      actionType: AuditAction.MEMBERSHIP_CREATED,
+      entityType: 'Membership',
+      entityId: membership.id,
+      description: `Membership created: ${membershipType} - ${membershipSubtype}`,
+      newValue: JSON.stringify({
+        membershipType,
+        membershipSubtype,
+        finalPrice,
+        groupSize
+      })
     })
 
     return NextResponse.json(membership, { status: 201 })

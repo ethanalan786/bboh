@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma"
 import { AuditAction } from "@prisma/client"
 
+// Re-export AuditAction for convenience
+export { AuditAction }
+
 export interface AuditLogData {
   userId?: string
   actionType: AuditAction

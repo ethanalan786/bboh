@@ -65,6 +65,14 @@ const data = {
           title: "Sales",
           url: "/dashboard/admin/burn-box/sales",
         },
+        {
+          title: "Purchases",
+          url: "/dashboard/admin/purchases/invoices",
+        },
+        {
+          title: "Memberships",
+          url: "/dashboard/admin/memberships/dashboard",
+        },
       ],
     },
     {
@@ -86,6 +94,10 @@ const data = {
           title: "Sales",
           url: "/dashboard/admin/box-apparel/sales",
         },
+        {
+          title: "Purchases",
+          url: "/dashboard/admin/purchases/invoices",
+        },
       ],
     },
     {
@@ -106,7 +118,40 @@ const data = {
       ],
     },
     {
-      title: "Attendance",
+      title: "Memberships",
+      url: "#",
+      icon: (
+        <HugeiconsIcon icon={UsersIcon} strokeWidth={2} />
+      ),
+      items: [
+        {
+          title: "Dashboard",
+          url: "/dashboard/admin/memberships/dashboard",
+        },
+        {
+          title: "Expiry Alerts",
+          url: "/dashboard/admin/memberships/expiry-alerts",
+        },
+        {
+          title: "Analytics",
+          url: "/dashboard/admin/memberships/analytics",
+        },
+        {
+          title: "All Memberships",
+          url: "/dashboard/admin/memberships",
+        },
+        {
+          title: "Gym Entry QR Code",
+          url: "/dashboard/admin/memberships/qr-code",
+        },
+        {
+          title: "Members",
+          url: "/dashboard/admin/members",
+        },
+      ],
+    },
+    {
+      title: "Box Employees Attendance",
       url: "#",
       icon: (
         <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} />
@@ -130,40 +175,7 @@ const data = {
         },
       ],
     },
-    {
-      title: "Memberships",
-      url: "#",
-      icon: (
-        <HugeiconsIcon icon={UsersIcon} strokeWidth={2} />
-      ),
-      items: [
-        {
-          title: "All Memberships",
-          url: "/dashboard/admin/memberships",
-        },
-        {
-          title: "Gym Entry QR Code",
-          url: "/dashboard/admin/memberships/qr-code",
-        },
-        {
-          title: "Members",
-          url: "/dashboard/admin/members",
-        },
-      ],
-    },
-    {
-      title: "Cash Count",
-      url: "#",
-      icon: (
-        <HugeiconsIcon icon={CurrencyIcon} strokeWidth={2} />
-      ),
-      items: [
-        {
-          title: "Daily Cash Count",
-          url: "/dashboard/admin/cash-count",
-        },
-      ],
-    },
+
   ],
   projects: [
     {
@@ -173,6 +185,21 @@ const data = {
         <HugeiconsIcon icon={FileTextIcon} strokeWidth={2} />
       ),
       context: "both",
+    },
+    {
+      name: "Membership Reports",
+      url: "/dashboard/admin/reports/membership-detailed",
+      icon: (
+        <HugeiconsIcon icon={PieChartIcon} strokeWidth={2} />
+      ),
+      context: "both",
+    },
+    {
+      name: "Daily Cash Count",
+      url: "/dashboard/admin/cash-count",
+      icon: (
+        <HugeiconsIcon icon={CurrencyIcon} strokeWidth={2} />
+      ),
     },
     {
       name: "GymMaster Reconciliation",
@@ -207,7 +234,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const isPurchasesPage = pathname?.includes("/purchases/")
   const isAttendancePage = pathname?.includes("/attendance/")
   const isMembershipsPage = pathname?.includes("/memberships") || pathname?.includes("/members")
-  const isCashCountPage = pathname?.includes("/cash-count")
   const isMainAdminPage = pathname === "/dashboard/admin"
 
   // Check for context parameter
@@ -244,13 +270,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       return item.title === "Purchases"
     }
     if (isAttendancePage) {
-      return item.title === "Attendance"
+      return item.title === "Box Employees Attendance"
     }
     if (isMembershipsPage) {
       return item.title === "Memberships"
-    }
-    if (isCashCountPage) {
-      return item.title === "Cash Count"
     }
     if (isReportsPage && !isBurnBoxContext && !isBoxApparelContext) {
       // Hide all nav sections in reports view when no context
