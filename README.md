@@ -7,9 +7,17 @@ A comprehensive operations management system for Burn Box, designed to handle in
 ### December 2026
 - **Signup page dark mode** - The signup page now supports dark mode, adapting to system theme preferences
 - **Signup email recipient** - Signup requests are now sent to `whitney@burnboxbelize.com`
-- **Front Desk simplification** - Front Desk staff now have access only to the time clock functionality. Other features (Sales, Stock, Customers, etc.) are temporarily disabled
 - **New Clock Display component** - Added an on-page clock display with real-time timer, progress ring, and session history
 - **Improved time tracking** - Enhanced employee time tracking with visual progress indicators and better UX
+- **Memberships management** - Comprehensive gym membership system with member management, analytics, expiry alerts, and QR code generation
+- **Cash count functionality** - Daily cash counting and reconciliation for financial tracking
+- **Employee dashboard** - Dedicated dashboard for employees with clock in/out and quick actions
+- **Burn Box & Apparel separation** - Separate inventory and sales management for Burn Box products and Apparel
+- **Purchase management** - Supplier management and invoice tracking for purchases
+- **GymMaster integration** - Reconciliation with GymMaster external sales data
+- **Audit trail** - Complete system change tracking for compliance and debugging
+- **Employee invites** - System for inviting new employees via email
+- **Feedback system** - Centralized feedback collection and management
 
 ## Features
 
@@ -20,23 +28,28 @@ A comprehensive operations management system for Burn Box, designed to handle in
 - **Date range filtering** for all reports and analytics
 - **Quick stats cards** showing vital business KPIs at a glance
 - **Financial breakdown** including COGS, gross profit, and net profit
+- **Consolidated reports** - Unified view of sales, profit, and performance metrics
 
 #### Sales Management
-- **Record Burn Box sales** - Recipe-based product sales with automatic ingredient deduction
-- **Record Apparel sales** - Clothing and accessories inventory management
+- **Burn Box sales** - Recipe-based product sales with automatic ingredient deduction
+- **Apparel sales** - Clothing and accessories inventory management
 - **Sales history** - View and filter all sales transactions
 - **Customer tracking** - Sales linked to customer accounts
 - **Payment method management** - Multiple payment options (Cash, Card, etc.)
 - **Sales returns and adjustments** - Handle returns and inventory corrections
 - **Recent sales feed** - Live view of latest transactions
+- **Separate sales modules** - Dedicated sales pages for Burn Box and Apparel
 
 #### Inventory Management
+- **Burn Box inventory** - Smoothie and drink product inventory
+- **Apparel inventory** - Clothing and accessories inventory
 - **Multi-category inventory** - Burn Box, Apparel, Drinks, Accessories
 - **Stock availability** - Real-time stock levels with visual indicators
 - **Stock history** - Complete audit trail of inventory changes
 - **Low stock alerts** - Automated notifications for reordering
 - **Cost breakdown tracking** - Material, labor, shipping, and overhead costs
 - **Stock adjustments** - Handle wastage, damage, expiry, and physical counts
+- **Purchase management** - Track supplier purchases and invoices
 - **Supplier management** - Track supplier information and relationships
 
 #### Recipe & Ingredient Management
@@ -46,12 +59,41 @@ A comprehensive operations management system for Burn Box, designed to handle in
 - **Unit conversion** - Support for multiple measurement units
 - **Recipe status management** - Active/Inactive recipe states
 - **Ingredient availability checking** - Real-time stock validation before sales
+- **Burn Box memberships** - Manage membership products and services
+
+#### Membership Management
+- **Membership dashboard** - Overview of all gym memberships
+- **Member management** - Add, edit, and remove members
+- **Membership analytics** - Detailed analytics and reporting
+- **Expiry alerts** - Automated notifications for expiring memberships
+- **QR code generation** - Generate QR codes for member check-in
+- **Membership types** - Support for various membership tiers (VIP, Electro, Trainer Waiver)
+- **Group memberships** - Manage group discounts and sizes
+- **Active/Inactive status** - Track membership status
+
+#### Cash Management
+- **Daily cash count** - Record daily cash reconciliation
+- **Cash count history** - View historical cash count records
+- **Edit cash counts** - Correct errors in cash counts
+- **Date-based tracking** - Track cash counts by date
 
 #### Reporting
 - **Sales reports** - Daily, weekly, and monthly sales analysis
 - **Inventory reports** - Movement, on-hand, and retail value reports
 - **Profitability reports** - Product and recipe profitability analysis
 - **Employee sales reports** - Track individual staff performance
+- **Employee time tracking reports** - Detailed attendance and hours worked
+- **COGS reports** - Cost of goods sold analysis
+- **Gross profit reports** - Profit margin analysis
+- **Landed cost reports** - Total cost including shipping and overhead
+- **Low stock reports** - Items needing reorder
+- **Product profitability** - Per-product profit analysis
+- **Recipe profitability** - Per-recipe profit analysis
+- **Purchase history** - Track all purchases
+- **Supplier purchases** - Purchases by supplier
+- **Invoice log** - Track all invoices
+- **Membership detailed reports** - Comprehensive membership analytics
+- **Weekly reports** - Weekly performance summaries
 - **GymMaster integration** - External sales data reconciliation
 - **Export functionality** - Download reports in various formats
 
@@ -63,18 +105,26 @@ A comprehensive operations management system for Burn Box, designed to handle in
 - **Working hours calculation** - Automatic calculation of total worked hours
 - **Late arrival tracking** - Flag and track late clock-ins
 - **Session history** - Complete record of all clock-in sessions with detailed notes
+- **Attendance records** - Detailed attendance log
 - **Attendance reports** - Filter by date range, employee, or status
 - **Export attendance data** - Download attendance records for payroll
+- **Employee invites** - Send invitation emails to new employees
 
 #### Settings & Configuration
 - **User management** - Create, edit, and deactivate user accounts
 - **Role assignment** - Assign appropriate roles to users
 - **Integrations** - Configure GymMaster API integration
 - **System settings** - Configure application-wide preferences
+- **Audit trail** - View complete system change history for compliance and debugging
+
+#### Additional Features
+- **Help system** - In-app help and documentation
+- **Feedback collection** - Centralized feedback from users
+- **GymMaster reconciliation** - Sync and reconcile external sales data
 
 ### 🕐 Front Desk Dashboard
 
-#### Time Clock (Currently Active)
+#### Time Clock
 - **Clock in/out** - Simple one-click clock in and clock out
 - **Break management** - Start and end breaks with ease
 - **Real-time timer** - Live display of current session duration with second-by-second updates
@@ -87,13 +137,44 @@ A comprehensive operations management system for Burn Box, designed to handle in
 - **Late arrival detection** - Flags late clock-ins for attendance tracking
 - **Dark mode support** - Time clock adapts to system theme preference
 
-*Note: Other Front Desk features (Sales, Stock, Customers, etc.) are temporarily disabled. Staff currently have access only to the time clock functionality.*
+#### Sales & Inventory
+- **Record a Sale** - Record Burn Box and Apparel sales
+- **Stock Availability** - View current stock levels
+- **Stock History** - View historical stock changes
+- **My Recent Sales** - View personal sales history
+- **Adjustments** - Make inventory adjustments
+
+#### Membership & Customer Management
+- **Memberships** - View and manage gym memberships
+- **Add Members** - Add new members to the system
+- **Customer Management** - View and manage customer information
+
+#### Financial Operations
+- **Cash Count** - Daily cash counting and reconciliation
+
+#### Additional Features
+- **Profile Management** - Update personal profile information
+- **Help & Guide** - Access help documentation and guides
+
+### 👥 Employee Dashboard
+
+#### Time Tracking
+- **Clock in/out** - Simple clock in and clock out functionality
+- **Active clock display** - Shows current clock-in time
+- **Notes support** - Add notes to clock-in/out actions
+- **Today's summary** - View total hours worked and clock-in count
+- **Today's records** - List of all clock records for the day
+- **Status indicators** - Visual feedback for active/inactive status
+
+#### Quick Actions
+- **Update Inventory** - Quick access to inventory management
+- **Record Sales** - Quick access to sales recording
 
 ### 🔐 Authentication & Authorization
 
 #### User Access
 - **NextAuth.js integration** - Secure authentication system
-- **Role-based access control** - Admin, Front Desk, Inventory, and Customer roles
+- **Role-based access control** - Admin, Front Desk, Inventory, Employee, and Customer roles
 - **Session management** - Secure session handling with automatic redirects
 - **Login system** - Email and password authentication
 - **Password reset** - Self-service password recovery via email
@@ -104,6 +185,11 @@ A comprehensive operations management system for Burn Box, designed to handle in
 - **Email notifications** - Signup requests sent to admin (whitney@burnboxbelize.com)
 - **Reason for access** - Users can explain why they need access
 - **Dark mode support** - Signup page adapts to system theme preference
+
+#### Employee Invites
+- **Email invitations** - Send invitation emails to new employees
+- **Setup flow** - Guided setup process for new employees
+- **Password creation** - Secure password creation during setup
 
 ### 🎨 User Interface
 
@@ -219,23 +305,42 @@ npm run dev
 
 ### Admin
 - Full access to all features
-- Dashboard with comprehensive analytics
+- Dashboard with comprehensive analytics and consolidated reports
 - Sales management (Burn Box and Apparel)
 - Complete inventory control and stock management
 - Recipe and ingredient management
 - Employee management and attendance tracking
+- Membership management (create, edit, delete memberships)
+- Cash count management
+- Purchase and supplier management
 - Access to all reports and analytics
 - User and role management
-- Supplier management
+- Employee invitations
 - System settings and integrations
 - Audit trail viewing
+- GymMaster reconciliation
 
 ### Front Desk
 - **Time clock functionality** - Clock in/out with break management
 - Real-time session timer
 - Daily attendance summary
-- *Note: Other features (Sales, Stock, Customers) are temporarily disabled*
+- Sales recording (Burn Box and Apparel)
+- Stock availability viewing
+- Stock history
+- My recent sales
+- Inventory adjustments
+- Membership viewing and member management
+- Cash count
+- Customer management
 - Profile management
+- Help & guide access
+
+### Employee
+- **Time clock functionality** - Clock in/out with notes
+- Today's summary and records
+- Quick access to inventory updates
+- Quick access to sales recording
+- Personal dashboard
 
 ### Inventory
 - Stock management
@@ -252,7 +357,7 @@ npm run dev
 
 The application uses MongoDB with the following main models:
 
-- **User** - User accounts with roles (ADMIN, FRONT_DESK, INVENTORY, MEMBER), contact information, and profile settings
+- **User** - User accounts with roles (ADMIN, FRONT_DESK, INVENTORY, EMPLOYEE, MEMBER), contact information, and profile settings
 - **Product** - Inventory items with categories (BURN_BOX, APPAREL), cost breakdown, pricing, stock levels, and images
 - **Sale** - Sales transactions linked to products, customers, payment methods, and employees
 - **BurnBoxSale** - Specialized sales records for Burn Box recipe-based products
@@ -264,6 +369,13 @@ The application uses MongoDB with the following main models:
 - **AuditLog** - Complete system change tracking for compliance and debugging
 - **EmployeeClock** - Employee time tracking records with clock-in/out times, breaks, and notes
 - **GymMasterSale** - External sales integration for data reconciliation
+- **Membership** - Gym membership records with type, pricing, duration, VIP status, and member associations
+- **Member** - Individual member profiles linked to memberships with start/end dates and contact information
+- **CashCount** - Daily cash count records with denomination breakdown and totals
+- **Purchase** - Purchase orders linked to suppliers with items and costs
+- **Invoice** - Supplier invoices with line items and payment tracking
+- **Feedback** - User feedback and suggestions
+- **EmployeeInvite** - Employee invitation records with email and status
 
 ## Project Structure
 
@@ -278,30 +390,82 @@ src/
 │   ├── dashboard/                # Dashboard layouts
 │   │   ├── admin/                # Admin dashboard
 │   │   │   ├── attendance/       # Employee attendance & time tracking
-│   │   │   ├── adjustments/      # Inventory adjustments
-│   │   │   ├── customers/        # Customer management
-│   │   │   ├── employees/        # Employee management
-│   │   │   ├── ingredients/      # Ingredient management
-│   │   │   ├── inventory/        # Inventory management
-│   │   │   ├── products/         # Product management
-│   │   │   ├── recipes/          # Recipe management
+│   │   │   │   ├── records/     # Attendance records
+│   │   │   │   ├── timeline/    # Attendance timeline view
+│   │   │   │   └── working-hours/ # Working hours calculation
+│   │   │   ├── audit-trail/      # System audit log
+│   │   │   ├── box-apparel/      # Apparel inventory & sales
+│   │   │   │   ├── inventory/    # Apparel inventory
+│   │   │   │   ├── products/     # Apparel products
+│   │   │   │   ├── purchases/    # Apparel purchases
+│   │   │   │   └── sales/        # Apparel sales
+│   │   │   ├── burn-box/         # Burn Box inventory & sales
+│   │   │   │   ├── adjustments/  # Inventory adjustments
+│   │   │   │   ├── ingredients/  # Ingredient management
+│   │   │   │   ├── inventory/    # Burn Box inventory
+│   │   │   │   ├── memberships/  # Membership products
+│   │   │   │   ├── purchases/    # Burn Box purchases
+│   │   │   │   ├── recipes/      # Recipe management
+│   │   │   │   └── sales/        # Burn Box sales
+│   │   │   ├── cash-count/       # Cash count management
+│   │   │   │   └── [date]/       # Date-specific cash counts
+│   │   │   ├── employee-invites/ # Employee invitation management
+│   │   │   ├── gymmaster-reconcilation/ # GymMaster integration
+│   │   │   ├── help/             # Help documentation
+│   │   │   ├── members/          # Member management
+│   │   │   │   └── add/          # Add new member
+│   │   │   ├── memberships/      # Membership management
+│   │   │   │   ├── analytics/    # Membership analytics
+│   │   │   │   ├── dashboard/    # Membership dashboard
+│   │   │   │   ├── expiry-alerts/ # Expiry notifications
+│   │   │   │   └── qr-code/      # QR code generation
+│   │   │   ├── purchases/        # Purchase management
+│   │   │   │   ├── invoices/     # Invoice management
+│   │   │   │   │   ├── create/   # Create invoice
+│   │   │   │   │   └── [id]/     # Invoice details
+│   │   │   │   └── suppliers/    # Supplier management
 │   │   │   ├── reports/          # Sales & financial reports
-│   │   │   ├── sales/            # Sales management
+│   │   │   │   ├── cogs/         # Cost of goods sold
+│   │   │   │   ├── employee-sales/ # Employee performance
+│   │   │   │   ├── employee-time-tracking/ # Time tracking reports
+│   │   │   │   ├── gross-profit/ # Gross profit analysis
+│   │   │   │   ├── inventory-movement/ # Inventory movement
+│   │   │   │   ├── inventory-on-hand/ # On-hand inventory
+│   │   │   │   ├── inventory-retail/ # Retail value
+│   │   │   │   ├── invoice-log/  # Invoice log
+│   │   │   │   ├── landed-cost/  # Landed cost analysis
+│   │   │   │   ├── low-stock/    # Low stock alerts
+│   │   │   │   ├── membership-detailed/ # Membership reports
+│   │   │   │   ├── product-profitability/ # Product profits
+│   │   │   │   ├── purchase-history/ # Purchase history
+│   │   │   │   ├── recipe-profitability/ # Recipe profits
+│   │   │   │   ├── sales/        # Sales reports
+│   │   │   │   ├── supplier-purchases/ # Supplier purchases
+│   │   │   │   └── weekly/       # Weekly reports
 │   │   │   ├── settings/         # System settings
-│   │   │   └── suppliers/       # Supplier management
-│   │   └── front-desk-role/      # Front desk dashboard
-│   │       ├── adjustments/      # (Temporarily disabled)
-│   │       ├── customers/        # (Temporarily disabled)
-│   │       ├── help/             # (Temporarily disabled)
-│   │       ├── record-sale/      # (Temporarily disabled)
-│   │       ├── sales/            # (Temporarily disabled)
-│   │       ├── stock/            # (Temporarily disabled)
-│   │       └── stock/history/    # (Temporarily disabled)
+│   │   │   └── users/            # User management
+│   │   ├── employee/             # Employee dashboard
+│   │   ├── feedback/             # Feedback collection
+│   │   ├── front-desk-role/      # Front desk dashboard
+│   │   │   ├── adjustments/      # Inventory adjustments
+│   │   │   ├── cash-count/       # Cash count
+│   │   │   ├── clock/            # Time clock
+│   │   │   ├── customers/        # Customer management
+│   │   │   ├── help/             # Help & guide
+│   │   │   ├── members/          # Member management
+│   │   │   │   └── add/          # Add new member
+│   │   │   ├── memberships/      # Membership viewing
+│   │   │   ├── profile/          # Profile management
+│   │   │   ├── record-sale/      # Record sales
+│   │   │   ├── sales/            # Recent sales
+│   │   │   ├── stock/            # Stock availability
+│   │   │   └── stock/history/    # Stock history
 │   └── api/                      # API routes
 │       ├── auth/                 # Authentication APIs
 │       ├── employee-clock/       # Time clock API
 │       ├── ingredients/          # Ingredient APIs
 │       ├── inventory/             # Inventory APIs
+│       ├── memberships/          # Membership APIs
 │       ├── payment-methods/      # Payment method APIs
 │       ├── products/             # Product APIs
 │       ├── recipes/              # Recipe APIs
@@ -312,15 +476,17 @@ src/
 │   ├── adjustments/              # Inventory adjustment components
 │   ├── admin-role/               # Admin-specific components
 │   ├── charts/                   # Chart components
+│   ├── employee-role/            # Employee-specific components
 │   ├── front-desk-role/          # Front desk components
 │   │   ├── clock-display.tsx     # On-page time clock display
 │   │   ├── clocking-sheet.tsx    # Sheet-based time clock
 │   │   ├── fdr-sidebar.tsx       # Front desk sidebar
-│   │   └── feature-disabled.tsx  # Disabled feature placeholder
+│   │   └── fdr-dashboard-header.tsx # Front desk header
 │   ├── inventory/                # Inventory management components
 │   ├── products/                 # Product management components
 │   ├── recipes/                  # Recipe management components
 │   ├── sales/                    # Sales components
+│   ├── shared/                   # Shared components
 │   └── ui/                       # UI components (shadcn/ui)
 └── lib/                         # Utility functions and configurations
 ```
@@ -420,17 +586,16 @@ This project is proprietary software. All rights reserved.
 - Signup page with dark mode support
 - Role-based access control
 - Dark mode support across all pages
+- Membership management system
+- Cash count functionality
+- Employee dashboard
+- Burn Box & Apparel inventory separation
+- Purchase and supplier management
+- GymMaster integration
+- Audit trail system
+- Employee invites
+- Feedback system
 
 ## Known Limitations
 
-### Temporarily Disabled Features
-The following Front Desk features are currently disabled and will show a "Feature Temporarily Disabled" message:
-- Record a Sale (Burn Box and Apparel sales)
-- Stock Availability viewing
-- Stock History
-- My Recent Sales
-- Adjustments
-- Customer Management
-- Help & Guide
-
-These features can be re-enabled by restoring the original page components when needed.
+None currently. All features are fully functional.
