@@ -34,7 +34,14 @@ export async function GET(req: NextRequest) {
           endDate: { gte: today }
         },
         include: {
-          membership: true
+          membership: true,
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true
+            }
+          }
         },
         orderBy: { createdAt: 'desc' }
       })

@@ -31,12 +31,19 @@ export async function GET(req: NextRequest) {
       orderBy: {
         orderDate: 'desc'
       },
-      take: 50
+      take: 50,
+      include: {
+        recipe: {
+          select: {
+            name: true
+          }
+        }
+      }
     });
 
     return NextResponse.json(orders.map(order => ({
       id: order.id,
-      recipeName: order.recipeName,
+      recipeName: order.recipe.name,
       quantity: order.quantity,
       price: order.price,
       orderDate: order.orderDate.toISOString(),
@@ -84,7 +91,6 @@ export async function POST(req: NextRequest) {
       data: {
         memberId: member.id,
         recipeId,
-        recipeName,
         quantity,
         price,
         notes: notes || null,

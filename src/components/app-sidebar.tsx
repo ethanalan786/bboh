@@ -67,11 +67,11 @@ const data = {
         },
         {
           title: "Purchases",
-          url: "/dashboard/admin/purchases/invoices",
+          url: "/dashboard/admin/burn-box/purchases",
         },
         {
           title: "Memberships",
-          url: "/dashboard/admin/memberships/dashboard",
+          url: "/dashboard/admin/burn-box/memberships",
         },
       ],
     },
@@ -96,7 +96,7 @@ const data = {
         },
         {
           title: "Purchases",
-          url: "/dashboard/admin/purchases/invoices",
+          url: "/dashboard/admin/box-apparel/purchases",
         },
       ],
     },
@@ -118,40 +118,7 @@ const data = {
       ],
     },
     {
-      title: "Memberships",
-      url: "#",
-      icon: (
-        <HugeiconsIcon icon={UsersIcon} strokeWidth={2} />
-      ),
-      items: [
-        {
-          title: "Dashboard",
-          url: "/dashboard/admin/memberships/dashboard",
-        },
-        {
-          title: "Expiry Alerts",
-          url: "/dashboard/admin/memberships/expiry-alerts",
-        },
-        {
-          title: "Analytics",
-          url: "/dashboard/admin/memberships/analytics",
-        },
-        {
-          title: "All Memberships",
-          url: "/dashboard/admin/memberships",
-        },
-        {
-          title: "Gym Entry QR Code",
-          url: "/dashboard/admin/memberships/qr-code",
-        },
-        {
-          title: "Members",
-          url: "/dashboard/admin/members",
-        },
-      ],
-    },
-    {
-      title: "Box Employees Attendance",
+      title: "Box Emp. Attendance",
       url: "#",
       icon: (
         <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} />
@@ -234,6 +201,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const isPurchasesPage = pathname?.includes("/purchases/")
   const isAttendancePage = pathname?.includes("/attendance/")
   const isMembershipsPage = pathname?.includes("/memberships") || pathname?.includes("/members")
+  const isBurnBoxMembershipsPage = pathname?.includes("/burn-box/memberships")
   const isMainAdminPage = pathname === "/dashboard/admin"
 
   // Check for context parameter
@@ -270,10 +238,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       return item.title === "Purchases"
     }
     if (isAttendancePage) {
-      return item.title === "Box Employees Attendance"
+      return item.title === "Box Emp. Attendance"
     }
-    if (isMembershipsPage) {
-      return item.title === "Memberships"
+    if (isMembershipsPage && !isBurnBoxMembershipsPage) {
+      return item.title === "Burn Box"
+    }
+    if (isBurnBoxMembershipsPage) {
+      return item.title === "Burn Box"
     }
     if (isReportsPage && !isBurnBoxContext && !isBoxApparelContext) {
       // Hide all nav sections in reports view when no context

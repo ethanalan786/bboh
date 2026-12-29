@@ -179,7 +179,7 @@ export default function CashCountPage() {
                 <p className={cn("text-sm mt-1", MUTED)}>Tap + for each note or coin, or type the number</p>
               </div>
               <Popover open={isDateOpen} onOpenChange={setIsDateOpen}>
-                <PopoverTrigger>
+                <PopoverTrigger asChild>
                   <Button variant="outline" className="h-11 w-full justify-start sm:w-[240px]">
                     <CalendarIcon className="mr-2 h-4 w-4" />
                     {format(selectedDate, "PPP")}
@@ -193,6 +193,7 @@ export default function CashCountPage() {
                       setSelectedDate(date || new Date())
                       setIsDateOpen(false)
                     }}
+                    initialFocus
                   />
                 </PopoverContent>
               </Popover>

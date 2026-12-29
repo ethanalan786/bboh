@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { validateMobileApiKey, verifyMobileToken } from '@/lib/mobile-auth';
 
 // PUT /api/mobile/member-profile/[id] - Update member profile
-export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   // Validate API key first
   const authError = validateMobileApiKey(req);
   if (authError) return authError;
@@ -15,7 +15,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   }
 
   try {
-    const { id } = await params;
+    const { id } = params;
     const body = await req.json();
 
     // Verify the member belongs to the user
