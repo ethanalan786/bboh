@@ -135,7 +135,7 @@ export default function MembershipDetailedReportsPage() {
             </div>
             <div className="flex items-center gap-2">
               <Popover>
-                <PopoverTrigger asChild>
+                <PopoverTrigger>
                   <Button variant="outline" className="bg-white/5 border-white/10 text-white hover:bg-white/10">
                     <CalendarIcon size={16} className="mr-2" />
                     {dateRange?.from ? (

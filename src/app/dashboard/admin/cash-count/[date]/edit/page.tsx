@@ -212,7 +212,7 @@ export default function EditCashCountPage({ params }: { params: Promise<{ date: 
                 <p className={cn("text-sm mt-1", MUTED)}>Admin only. Every change is logged.</p>
               </div>
               <Popover open={isDateOpen} onOpenChange={setIsDateOpen}>
-                <PopoverTrigger asChild>
+                <PopoverTrigger>
                   <Button variant="outline" className="h-11 w-full justify-start sm:w-[240px]">
                     <CalendarIcon className="mr-2 h-4 w-4" />
                     {format(selectedDate, "PPP")}
@@ -226,7 +226,6 @@ export default function EditCashCountPage({ params }: { params: Promise<{ date: 
                       setSelectedDate(date || new Date())
                       setIsDateOpen(false)
                     }}
-                    initialFocus
                   />
                 </PopoverContent>
               </Popover>
@@ -304,7 +303,7 @@ export default function EditCashCountPage({ params }: { params: Promise<{ date: 
                     </label>
                     <Select value={selectedUserId} onValueChange={setSelectedUserId}>
                       <SelectTrigger className="bg-white dark:bg-[#090a09] border-neutral-200 dark:border-[#1c1c1c]">
-                        <SelectValue placeholder="Select user" />
+                        <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {users.map(user => (
