@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: '10mb',
     },
+    // Disable Turbopack to fix next/font/google build issues
+    turbo: undefined,
   },
   headers: async () => {
     return [
