@@ -57,6 +57,19 @@ export async function GET(request: Request) {
           select: { name: true, email: true }
         }
       }
+    }).catch((error) => {
+      console.error('Error fetching stock history with user relation, retrying without user:', error)
+      // Retry without user relation if there are null userIds
+      return prisma.stockHistory.findMany({
+        where: stockWhereClause,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          product: {
+            select: { name: true, sku: true }
+          }
+        }
+      })
     })
 
     // Build date filter for sales if provided
@@ -90,8 +103,8 @@ export async function GET(request: Request) {
       return {
         id: history.id,
         productId: history.productId,
-        productName: history.product?.name || "Unknown Product",
-        productSku: history.product?.sku || "Unknown SKU",
+        productName: history.product?.name || history.itemName || "Unknown Product",
+        productSku: history.product?.sku || history.itemSku || "Unknown SKU",
         stockLevel: history.stockLevel,
         date: history.date,
         userId: history.userId,

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import * as React from 'react'
 import { useSession } from 'next-auth/react'
 
-type ViewMode = "admin" | "front-desk" | "inventory"
+type ViewMode = "admin" | "front-desk" | "inventory" | "bistro"
 
 /**
  * Hook to reset admin view mode when accessing admin pages
@@ -31,7 +31,7 @@ export function useViewMode() {
     // Check URL parameter first
     const urlParams = new URLSearchParams(window.location.search)
     const viewParam = urlParams.get('view') as ViewMode | null
-    if (viewParam && ['admin', 'front-desk', 'inventory'].includes(viewParam)) {
+    if (viewParam && ['admin', 'front-desk', 'inventory', 'bistro'].includes(viewParam)) {
       setViewMode(viewParam)
       localStorage.setItem('admin-view-mode', viewParam)
     } else {

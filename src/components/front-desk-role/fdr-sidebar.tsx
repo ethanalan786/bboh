@@ -18,6 +18,7 @@ import {
     Lock,
     Users,
     TrendingUp,
+    Utensils,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import FDRProfileDropdown from "@/components/front-desk-role/fdr-profile-dropdown";
@@ -48,6 +49,7 @@ const NAV_ITEMS: NavItem[] = [
     { icon: Clock, label: "My Recent Sales", href: "/dashboard/front-desk-role/sales", disabled: false },
     { icon: Edit, label: "Adjustments", href: "/dashboard/front-desk-role/adjustments", disabled: false },
     { icon: Timer, label: "Clock", href: "/dashboard/front-desk-role/clock", disabled: false },
+    { icon: Utensils, label: "Bistro", href: "/dashboard/front-desk-role/bistro", disabled: false },
     { icon: CircleHelp, label: "Help & Guide", href: "/dashboard/front-desk-role/help", disabled: false },
     { icon: Users, label: "Memberships", href: "/dashboard/front-desk-role/memberships", disabled: false },
     { icon: TrendingUp, label: "Cash Count", href: "/dashboard/front-desk-role/cash-count", disabled: false },
@@ -75,9 +77,9 @@ export default function fdrSidebar() {
     const activeNav = NAV_ITEMS.find(item => pathname === item.href)?.label || "Front Desk";
 
     return (
-        <aside className="hidden lg:flex w-62 flex-shrink-0 flex-col dark:bg-black border-r dark:border-[#1e1e1e]">
+        <aside className="hidden lg:flex w-62 shrink-0 flex-col dark:bg-black border-r dark:border-[#1e1e1e]">
             {/* Logo */}
-            <div className="px-4 pt-[10px]">
+            <div className="px-4 pt-2.5">
                 <Image
                     src={logoSrc}
                     alt="Burn Box Logo"

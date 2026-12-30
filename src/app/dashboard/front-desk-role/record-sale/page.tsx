@@ -17,6 +17,7 @@ import {
   AlertCircle,
   User,
   Wallet,
+  Utensils,
 } from "lucide-react";
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -37,7 +38,7 @@ import {
 // Types
 // ─────────────────────────────────────────────
 
-type CategoryTab = "All Products" | "Burn Box" | "Apparel";
+type CategoryTab = "All Products" | "Burn Box" | "Apparel" | "Bistro";
 type ProductCategory = string;
 
 interface Product {
@@ -74,6 +75,8 @@ const BADGE_BURN =
   "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-900/60 dark:text-emerald-400 dark:border-emerald-800/40";
 const BADGE_APPAREL =
   "bg-fuchsia-100 text-fuchsia-700 border-fuchsia-300 dark:bg-fuchsia-950/60 dark:text-fuchsia-400 dark:border-fuchsia-800/40";
+const BADGE_BISTRO =
+  "bg-orange-100 text-orange-700 border-orange-300 dark:bg-orange-950/60 dark:text-orange-400 dark:border-orange-800/40";
 
 // ─────────────────────────────────────────────
 // Product visuals (memoized for performance)
@@ -164,6 +167,19 @@ const HoodieVisual = React.memo(() => (
   </div>
 ));
 
+const BistroVisual = React.memo(() => (
+  <div className="flex items-center justify-center h-full">
+    <div className="relative w-14 h-14">
+      <div className="absolute inset-0 bg-orange-800 rounded-sm" />
+      <div className="absolute top-1 left-1/2 -translate-x-1/2 w-10 h-6 bg-orange-700 rounded-t-full" />
+      <div className="absolute top-3 left-1/2 -translate-x-1/2 w-6 h-4 bg-orange-900 rounded-b-full" />
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-8 h-3 bg-orange-700 rounded-sm" />
+      <div className="absolute top-4 left-2 w-2 h-2 rounded-full border border-orange-600" />
+      <div className="absolute top-4 right-2 w-2 h-2 rounded-full border border-orange-600" />
+    </div>
+  </div>
+));
+
 const getProductVisual = (name: string, category: string): React.ReactNode => {
   const lowerName = name?.toLowerCase() || "";
 
@@ -173,6 +189,10 @@ const getProductVisual = (name: string, category: string): React.ReactNode => {
     if (lowerName.includes('berry')) return <SmoothieCup color="purple" />;
     if (lowerName.includes('energy')) return <EnergyDrinkCan />;
     return <SmoothieCup color="pink" />;
+  }
+
+  if (category === 'BISTRO') {
+    return <BistroVisual />;
   }
 
   if (lowerName.includes('t-shirt') || lowerName.includes('tee')) return <TShirtVisual />;
@@ -190,8 +210,8 @@ let ALL_PRODUCTS: Product[] = [];
 
 const TAX_RATE = 0.08;
 
-// Build the product list from the two API responses (used on load and after a sale)
-async function buildProducts(recipesResponse: Response, productsResponse: Response): Promise<Product[]> {
+// Build the product list from the API responses (used on load and after a sale)
+async function buildProducts(recipesResponse: Response, productsResponse: Response, bistroResponse: Response): Promise<Product[]> {
   const products: Product[] = [];
 
   if (recipesResponse.ok) {
@@ -234,6 +254,25 @@ async function buildProducts(recipesResponse: Response, productsResponse: Respon
     products.push(...apparelProducts);
   }
 
+  if (bistroResponse.ok) {
+    const bistroData = await bistroResponse.json();
+    const bistroProducts = (bistroData.products || []).map((product: any) => ({
+      id: product.id,
+      name: product.name,
+      price: product.sellingPrice,
+      stock: product.stock,
+      category: 'Bistro' as ProductCategory,
+      imageUrl: product.imageUrl,
+      sku: product.sku,
+      description: product.description,
+      badgeColor: BADGE_BISTRO,
+      visual: product.imageUrl ? (
+        <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+      ) : getProductVisual(product.name, 'BISTRO')
+    }));
+    products.push(...bistroProducts);
+  }
+
   return products;
 }
 
@@ -274,7 +313,7 @@ const ProductCard = React.memo(({
   product: Product;
   onAdd: (product: Product) => void;
 }) => {
-  const isSoldOut = product.category === 'Apparel' && product.stock === 0;
+  const isSoldOut = (product.category === 'Apparel' || product.category === 'Bistro') && product.stock === 0;
 
   return (
     <div className={cn(
@@ -428,9 +467,10 @@ const RecordSale = () => {
     async function fetchInitialData() {
       setLoading(true);
       try {
-        const [recipesResponse, productsResponse, customersResponse, paymentMethodsResponse] = await Promise.all([
+        const [recipesResponse, productsResponse, bistroResponse, customersResponse, paymentMethodsResponse] = await Promise.all([
           fetch('/api/recipes?status=active'),
           fetch('/api/products/fdr'),
+          fetch('/api/bistro/products'),
           fetch('/api/customers'),
           fetch('/api/payment-methods')
         ]);
@@ -445,7 +485,7 @@ const RecordSale = () => {
           setPaymentMethods(paymentMethodsData.paymentMethods || []);
         }
 
-        ALL_PRODUCTS = await buildProducts(recipesResponse, productsResponse);
+        ALL_PRODUCTS = await buildProducts(recipesResponse, productsResponse, bistroResponse);
       } catch (error) {
         console.error('Failed to fetch initial data:', error);
       } finally {
@@ -481,7 +521,7 @@ const RecordSale = () => {
       const existing = prev.find((i) => i.product.id === product.id);
       if (existing) {
         const newQty = existing.qty + 1;
-        if (product.category === 'Apparel' && newQty > product.stock) {
+        if ((product.category === 'Apparel' || product.category === 'Bistro') && newQty > product.stock) {
           toast.add({
             type: "warning",
             description: `Only ${product.stock} ${product.stock === 1 ? 'item' : 'items'} available. You can add more stock in the inventory section.`,
@@ -505,7 +545,7 @@ const RecordSale = () => {
 
       const newQty = item.qty + delta;
 
-      if (item.product.category === 'Apparel' && newQty > item.product.stock) {
+      if ((item.product.category === 'Apparel' || item.product.category === 'Bistro') && newQty > item.product.stock) {
         toast.add({
           type: "warning",
           description: `Only ${item.product.stock} ${item.product.stock === 1 ? 'item' : 'items'} available. You can add more stock in the inventory section.`,
@@ -549,6 +589,7 @@ const RecordSale = () => {
     try {
       const burnBoxItems = cart.filter(item => item.product.category === 'Burn Box');
       const apparelItems = cart.filter(item => item.product.category === 'Apparel');
+      const bistroItems = cart.filter(item => item.product.category === 'Bistro');
 
       // Process Burn Box sales
       for (const item of burnBoxItems) {
@@ -607,6 +648,36 @@ const RecordSale = () => {
         }
       }
 
+      // Process Bistro sales
+      if (bistroItems.length > 0) {
+        const items = bistroItems.map((item) => ({
+          productId: item.product.id,
+          quantity: item.qty,
+          unitPrice: item.product.price,
+          lineTotal: item.product.price * item.qty
+        }));
+
+        const response = await fetch('/api/bistro/sales', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items,
+            customerId: selectedCustomerId || null,
+            paymentMethodId: selectedPaymentMethodId || null,
+            discountPercentage: discountPercentage,
+            subtotal: bistroItems.reduce((sum, item) => sum + (item.product.price * item.qty), 0),
+            discountAmount: discountAmount,
+            taxAmount: tax,
+            totalAmount: bistroItems.reduce((sum, item) => sum + (item.product.price * item.qty), 0)
+          })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Failed to complete Bistro sale');
+        }
+      }
+
       setCart([]);
       setDiscountPercentage(0);
       setIsMobileCartOpen(false);
@@ -617,11 +688,12 @@ const RecordSale = () => {
       });
 
       // Refresh products and recipes
-      const [recipesResponse, productsResponse] = await Promise.all([
+      const [recipesResponse, productsResponse, bistroResponse] = await Promise.all([
         fetch('/api/recipes?status=active'),
-        fetch('/api/products/fdr')
+        fetch('/api/products/fdr'),
+        fetch('/api/bistro/products')
       ]);
-      ALL_PRODUCTS = await buildProducts(recipesResponse, productsResponse);
+      ALL_PRODUCTS = await buildProducts(recipesResponse, productsResponse, bistroResponse);
     } catch (error) {
       console.error('Error completing sale:', error);
       toast.add({
@@ -650,8 +722,17 @@ const RecordSale = () => {
     }), [ALL_PRODUCTS, activeTab, searchQuery]
   );
 
+  const filteredBistro = useMemo(() =>
+    ALL_PRODUCTS.filter((p) => {
+      const matchesCategory = p.category === "Bistro" && (activeTab === "All Products" || activeTab === "Bistro");
+      const matchesSearch = searchQuery === '' || (p.name?.toLowerCase() || "").includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    }), [ALL_PRODUCTS, activeTab, searchQuery]
+  );
+
   const displayBurnBox = filteredBurnBox;
   const displayApparel = filteredApparel;
+  const displayBistro = filteredBistro;
 
   const subtotal = useMemo(() =>
     cart.reduce((sum, i) => sum + i.product.price * i.qty, 0), [cart]
@@ -965,10 +1046,11 @@ const RecordSale = () => {
 
               {/* Tabs */}
               <div className="flex gap-2 overflow-x-auto">
-                {(["All Products", "Burn Box", "Apparel"] as CategoryTab[]).map((tab) => {
+                {(["All Products", "Burn Box", "Apparel", "Bistro"] as CategoryTab[]).map((tab) => {
                   const isActive = activeTab === tab;
                   const isBurnBox = tab === "Burn Box";
                   const isApparel = tab === "Apparel";
+                  const isBistro = tab === "Bistro";
                   return (
                     <button
                       key={tab}
@@ -978,6 +1060,7 @@ const RecordSale = () => {
                         isActive && tab === "All Products" && "bg-[#668e2b]/10 border-[#668e2b]/50 text-[#4f6e20] dark:text-[#668e2b]",
                         isActive && isBurnBox && "bg-emerald-100 border-emerald-400 text-emerald-700 dark:bg-emerald-900/30 dark:border-emerald-700/50 dark:text-emerald-400",
                         isActive && isApparel && "bg-fuchsia-100 border-fuchsia-400 text-fuchsia-700 dark:bg-fuchsia-900/30 dark:border-fuchsia-700/50 dark:text-fuchsia-400",
+                        isActive && isBistro && "bg-orange-100 border-orange-400 text-orange-700 dark:bg-orange-900/30 dark:border-orange-700/50 dark:text-orange-400",
                         !isActive && "bg-white dark:bg-[#111] border-neutral-200 dark:border-[#1f1f1f] text-neutral-500 dark:text-neutral-400 hover:border-neutral-300 dark:hover:border-[#2a2a2a] hover:text-neutral-900 dark:hover:text-neutral-200"
                       )}
                     >
@@ -987,7 +1070,8 @@ const RecordSale = () => {
                         </svg>
                       )}
                       {isApparel && <Shirt size={14} />}
-                      {!isBurnBox && !isApparel && (
+                      {isBistro && <Utensils size={14} />}
+                      {!isBurnBox && !isApparel && !isBistro && (
                         <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none">
                           <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.4" />
                           <rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" strokeWidth="1.4" />
@@ -1049,6 +1133,31 @@ const RecordSale = () => {
                   <div className={cn(SURFACE, "rounded-2xl p-8 text-center")}>
                     <Search size={32} className="text-neutral-400 dark:text-neutral-600 mx-auto mb-3" />
                     <p className={cn("text-[13px]", SUBTLE)}>No Apparel products found matching "{searchQuery}"</p>
+                  </div>
+                ) : null
+              )}
+
+              {/* Bistro section */}
+              {(displayBistro.length > 0) ? (
+                <div className={cn(SURFACE, "rounded-2xl p-4")}>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <Utensils size={15} className="text-orange-600 dark:text-orange-400" />
+                      <span className={cn("text-[14px] font-semibold", TITLE)}>Bistro</span>
+                    </div>
+                    <span className="text-[11px] text-neutral-500">{displayBistro.length} items</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                    {displayBistro.map((p) => (
+                      <ProductCard key={p.id} product={p} onAdd={addToCart} />
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                activeTab === "All Products" || activeTab === "Bistro" ? (
+                  <div className={cn(SURFACE, "rounded-2xl p-8 text-center")}>
+                    <Search size={32} className="text-neutral-400 dark:text-neutral-600 mx-auto mb-3" />
+                    <p className={cn("text-[13px]", SUBTLE)}>No Bistro products found matching "{searchQuery}"</p>
                   </div>
                 ) : null
               )}

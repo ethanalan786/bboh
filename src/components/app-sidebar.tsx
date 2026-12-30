@@ -21,7 +21,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { CropIcon, FileTextIcon, HelpCircleIcon, LayoutBottomIcon, MapsIcon, PieChartIcon, Settings01Icon, SparklesIcon, UserGroupIcon, UsersIcon, CurrencyIcon } from "@hugeicons/core-free-icons"
+import { CropIcon, FileTextIcon, HelpCircleIcon, LayoutBottomIcon, MapsIcon, PieChartIcon, Settings01Icon, SparklesIcon, UserGroupIcon, UsersIcon, CurrencyIcon, PackageXIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { IconBrandCodesandbox, IconShirtFilled } from '@tabler/icons-react'
 import { useViewMode } from "@/hooks/use-view-mode"
@@ -97,6 +97,36 @@ const data = {
         {
           title: "Purchases",
           url: "/dashboard/admin/box-apparel/purchases",
+        },
+      ],
+    },
+    {
+      title: "Burn Box Bistro",
+      url: "#",
+      icon: (
+        <HugeiconsIcon icon={PackageXIcon} strokeWidth={2} />
+      ),
+      items: [
+        {
+          title: "Products",
+          url: "/dashboard/admin/bistro/products",
+        },
+        {
+          title: "Inventory",
+          url: "/dashboard/admin/bistro/inventory",
+        },
+        {
+          title: "Sales",
+          url: "/dashboard/admin/bistro/sales",
+        },
+        {
+          title: "Customers",
+          url: "/dashboard/admin/bistro/customers",
+        },
+        {
+          title: "Square Sync",
+          url: "/dashboard/admin/bistro/square-sync",
+          disabled: true,
         },
       ],
     },
@@ -197,6 +227,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   // Determine context based on current pathname and URL parameters
   const isBurnBoxPage = pathname?.includes("/burn-box/")
   const isBoxApparelPage = pathname?.includes("/box-apparel/")
+  const isBistroPage = pathname?.includes("/bistro/")
   const isReportsPage = pathname?.includes("/reports/")
   const isPurchasesPage = pathname?.includes("/purchases/")
   const isAttendancePage = pathname?.includes("/attendance/")
@@ -210,12 +241,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     : null
   const isBurnBoxContext = contextParam === "burn-box"
   const isBoxApparelContext = contextParam === "box-apparel"
+  const isBistroContext = contextParam === "bistro"
 
   // Filter nav items based on view mode and current context
   const filteredNavMain = data.navMain.filter(item => {
     // View mode filtering (highest priority)
     if (viewMode === "inventory") {
-      return ["Burn Box", "Box Apparel", "Purchases"].includes(item.title)
+      return ["Burn Box", "Box Apparel", "Burn Box Bistro", "Purchases"].includes(item.title)
+    }
+    if (viewMode === "bistro") {
+      return ["Burn Box Bistro"].includes(item.title)
     }
 
     // Admin view mode: always show all nav items regardless of page context
@@ -234,6 +269,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     if (isBoxApparelPage || (isReportsPage && isBoxApparelContext)) {
       return item.title === "Box Apparel"
     }
+    if (isBistroPage || (isReportsPage && isBistroContext)) {
+      return item.title === "Burn Box Bistro"
+    }
     if (isPurchasesPage) {
       return item.title === "Purchases"
     }
@@ -246,7 +284,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     if (isBurnBoxMembershipsPage) {
       return item.title === "Burn Box"
     }
-    if (isReportsPage && !isBurnBoxContext && !isBoxApparelContext) {
+    if (isReportsPage && !isBurnBoxContext && !isBoxApparelContext && !isBistroContext) {
       // Hide all nav sections in reports view when no context
       return false
     }

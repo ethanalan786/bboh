@@ -559,6 +559,14 @@ export default function SalesProfitabilityReportsPage() {
             },
             {
                 number: "06",
+                icon: <Calculator size={20} />,
+                title: "Bistro Reports",
+                description: "Bistro sales performance, revenue metrics, and top products.",
+                access: ["Both", "Admin only"],
+                route: "/dashboard/admin/reports/bistro",
+            },
+            {
+                number: "06",
                 icon: <Users size={20} />,
                 title: "Sales by Employee Report",
                 description: "Total sales recorded by each Front Desk user — quantity and revenue — for a selected period.",

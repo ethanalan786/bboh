@@ -21,6 +21,8 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
 import { Button } from "@/components/ui/button"
 import { ClipboardMinus, BadgeDollarSign } from "lucide-react"
 import Link from "next/link"
+import { useState } from "react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
 export function NavMain({
   items,
@@ -34,10 +36,18 @@ export function NavMain({
     items?: {
       title: string
       url: string
+      disabled?: boolean
     }[]
   }[]
-  viewMode?: "admin" | "front-desk" | "inventory"
+  viewMode?: "admin" | "front-desk" | "inventory" | "bistro"
 }) {
+  const [squareDialogOpen, setSquareDialogOpen] = useState(false)
+
+  const handleSquareClick = (e: React.MouseEvent) => {
+    e.preventDefault()
+    setSquareDialogOpen(true)
+  }
+
   // Filter items based on view mode
   const filteredItems = items.map((item) => {
     if (viewMode === "inventory" && item.items) {
@@ -46,6 +56,11 @@ export function NavMain({
         (subItem) => subItem.title !== "Sales"
       )
       return { ...item, items: filteredSubItems }
+    }
+    if (viewMode === "bistro" && item.items) {
+      // For bistro view, show all items for Burn Box Bistro section
+      // This is handled in the sidebar filtering
+      return item
     }
     return item
   })
@@ -96,9 +111,18 @@ export function NavMain({
                 <SidebarMenuSub>
                   {item.items?.map((subItem) => (
                     <SidebarMenuSubItem key={subItem.title}>
-                      <SidebarMenuSubButton render={<a href={subItem.url} />}>
-                        <span>{subItem.title}</span>
-                      </SidebarMenuSubButton>
+                      {subItem.disabled ? (
+                        <SidebarMenuSubButton
+                          render={<button onClick={handleSquareClick} />}
+                          className="opacity-50 cursor-not-allowed"
+                        >
+                          <span>{subItem.title}</span>
+                        </SidebarMenuSubButton>
+                      ) : (
+                        <SidebarMenuSubButton render={<a href={subItem.url} />}>
+                          <span>{subItem.title}</span>
+                        </SidebarMenuSubButton>
+                      )}
                     </SidebarMenuSubItem>
                   ))}
                 </SidebarMenuSub>
@@ -107,6 +131,25 @@ export function NavMain({
           ))}
         </SidebarMenu>
       </SidebarGroupContent>
+
+      <Dialog open={squareDialogOpen} onOpenChange={setSquareDialogOpen}>
+        <DialogContent className="max-w-md border-white/10 bg-[#0a0a0a] text-white">
+          <DialogHeader>
+            <DialogTitle>Square Integration Disabled</DialogTitle>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            <p className="text-sm text-white/60">
+              The Square integration is currently disabled. This feature is temporarily unavailable due to maintenance and configuration updates.
+            </p>
+            <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+              <p className="text-sm text-amber-400">
+                Reason: System maintenance - Square sync functionality is being reconfigured. Please check back later or contact the administrator for more information.
+              </p>
+            </div>
+          </div>
+          <Button onClick={() => setSquareDialogOpen(false)} className="w-full bg-white text-black hover:bg-white/90">Close</Button>
+        </DialogContent>
+      </Dialog>
     </SidebarGroup>
   )
 }

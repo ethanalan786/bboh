@@ -27,6 +27,7 @@ import {
   User,
   CircleHelp,
   Timer,
+  Utensils,
 } from "lucide-react";
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -87,6 +88,7 @@ const NAV_ITEMS = [
   { icon: Clock, label: "My Recent Sales", href: "/dashboard/front-desk-role/sales" },
   { icon: Edit, label: "Adjustments", href: "/dashboard/front-desk-role/adjustments" },
   { icon: Timer, label: "Clock", href: "/dashboard/front-desk-role/clock" },
+  { icon: Utensils, label: "Bistro", href: "/dashboard/front-desk-role/bistro" },
   { icon: CircleHelp, label: "Help & Guide", href: "/dashboard/front-desk-role/help" },
   { icon: User, label: "Memberships", href: "/dashboard/front-desk-role/memberships" },
   { icon: TrendingUp, label: "Cash Count", href: "/dashboard/front-desk-role/cash-count" },

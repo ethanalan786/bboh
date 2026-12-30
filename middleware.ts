@@ -76,6 +76,14 @@ export async function middleware(req: NextRequest) {
       }
       return NextResponse.redirect(new URL('/dashboard/front-desk-role', req.url))
     }
+
+    // BISTRO role - redirect to admin dashboard with bistro view
+    if (userRole === 'BISTRO') {
+      // Allow bistro users to access admin pages
+      if (!isAdminPage) {
+        return NextResponse.redirect(new URL('/dashboard/admin?view=bistro', req.url))
+      }
+    }
   }
 
   return NextResponse.next()
